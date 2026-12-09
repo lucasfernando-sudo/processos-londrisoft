@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentação Técnica e Protótipo — ANÁLISE DE COBRANÇA (Waipe Flow v2)</title>
+  <style>
+    :root {
+      --navy: #1e3a5f;
+      --navy-dark: #142842;
+      --navy-light: #2c5282;
+      --navy-soft: #eaf1f8;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #1f2937;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --amber-border: #f59e0b;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Layout Container */
+    .page-wrapper {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* 1. Cabeçalho e Resumo Executivo */
+    .hero-card {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .hero-eyebrow {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #a8c5e5;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-tag { background: rgba(59, 130, 246, 0.25); color: #bfdbfe; border: 1px solid rgba(147, 197, 253, 0.35); }
+    .badge-draft { background: rgba(245, 158, 11, 0.22); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.4); }
+    .badge-manual { background: rgba(255, 255, 255, 0.14); color: #f1f5f9; border: 1px solid rgba(255, 255, 255, 0.22); }
+    .badge-version { background: rgba(16, 185, 129, 0.2); color: #a7f3d0; border: 1px solid rgba(110, 231, 183, 0.35); }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .hero-meta-item strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .mono-chip {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: rgba(15, 23, 42, 0.35);
+      padding: 2px 7px;
+      border-radius: 4px;
+      color: #e2e8f0;
+      word-break: break-all;
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Section Cards */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .section-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+    }
+
+    .section-title-group h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .section-title-group p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .section-body {
+      padding: 24px;
+    }
+
+    /* Simulation Controls */
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .select-input {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .select-input:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.12);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--navy-light);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--navy);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+      border-color: var(--navy);
+    }
+
+    /* 2. Mapa do Fluxo + Inspetor */
+    .flow-workspace {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .flow-canvas-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .flow-diagram {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      padding: 8px 0;
+    }
+
+    .flow-node {
+      width: 100%;
+      max-width: 310px;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .flow-node:hover {
+      border-color: var(--navy-light);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .flow-node.selected {
+      border-color: var(--navy);
+      background: var(--navy-soft);
+      box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.16);
+    }
+
+    .flow-node.running {
+      border-color: var(--amber-border);
+      background: var(--amber-soft);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+    }
+
+    .flow-node.done {
+      border-color: var(--green);
+      background: #f0fdf4;
+    }
+
+    .flow-node.done-warn {
+      border-color: var(--amber-border);
+      background: #fffbeb;
+    }
+
+    .node-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .node-step {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .node-type-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--navy);
+      background: var(--navy-soft);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .node-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .node-desc-short {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .flow-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--text-light);
+      padding: 4px 0;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .flow-arrow svg {
+      width: 18px;
+      height: 18px;
+      color: var(--navy-light);
+    }
+
+    /* Bifurcation Layout */
+    .branch-container {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      position: relative;
+      padding: 12px 0;
+      margin: 4px 0;
+      border-top: 2px dashed var(--border-strong);
+      border-bottom: 2px dashed var(--border-strong);
+    }
+
+    .branch-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .branch-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .branch-a { background: var(--blue-soft); color: var(--blue); }
+    .branch-b { background: var(--purple-soft); color: var(--purple); }
+
+    .direct-pipe {
+      width: 100%;
+      border: 2px dashed #c4b5fd;
+      background: #f5f3ff;
+      color: var(--purple);
+      border-radius: var(--radius-md);
+      padding: 16px 12px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Console de Logs */
+    .console-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+
+    .console-header {
+      background: #1e293b;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .console-body {
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-line { word-break: break-word; }
+    .log-time { color: #64748b; margin-right: 6px; }
+    .log-node { color: #38bdf8; font-weight: 600; margin-right: 6px; }
+    .log-ok { color: #4ade80; }
+    .log-warn { color: #fbbf24; }
+    .log-err { color: #f87171; }
+
+    /* Inspetor do Nó */
+    .inspector-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .inspector-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .inspector-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+    }
+
+    .inspector-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 2px;
+    }
+
+    .inspector-ids {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .id-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .inspector-block h4 {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .inspector-block p {
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .param-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .param-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .param-key {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .param-val {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    .rules-list {
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* 3. Abas de Resultados Esperados */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 12px 24px 0;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      margin-bottom: -1px;
+    }
+
+    .tab-btn:hover {
+      color: var(--navy);
+    }
+
+    .tab-btn.active {
+      color: var(--navy);
+      background: var(--surface);
+      border-color: var(--border);
+      border-bottom-color: var(--surface);
+    }
+
+    .tab-panel {
+      display: none;
+      padding: 24px;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Aba 1: Preview do E-mail */
+    .email-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .email-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+    }
+
+    .email-meta-grid strong {
+      color: var(--navy);
+    }
+
+    .email-preview-shell {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #f4f6f9;
+    }
+
+    /* Aba 2: Preview do Card Waipe Canvas */
+    .canvas-card-wrapper {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .canvas-card-top {
+      padding: 20px 24px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .canvas-card-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .priority-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .priority-high { background: var(--red-soft); color: var(--red); border: 1px solid #fca5a5; }
+    .priority-medium { background: var(--amber-soft); color: var(--amber); border: 1px solid #fcd34d; }
+
+    .canvas-tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--navy-soft);
+      color: var(--navy);
+    }
+
+    .canvas-card-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .canvas-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .canvas-stat {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .canvas-stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .canvas-stat-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .client-status-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .client-status-item {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .client-status-item.is-fail {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
+    /* Aba 3: Mapeamento de Colunas */
+    .search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      width: 100%;
+      max-width: 380px;
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.12);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table.doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    table.doc-table th {
+      background: var(--surface-alt);
+      color: var(--navy);
+      font-weight: 700;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.doc-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    table.doc-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .synonym-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin: 2px 4px 2px 0;
+      color: var(--text);
+    }
+
+    .info-callout {
+      margin-top: 18px;
+      padding: 14px 16px;
+      background: var(--navy-soft);
+      border-left: 4px solid var(--navy);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    /* Responsividade */
+    @media (max-width: 980px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .flow-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero-card {
+        padding: 20px;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .branch-container {
+        grid-template-columns: 1fr;
+      }
+      .section-header, .section-body, .tab-panel {
+        padding: 16px;
+      }
+      .tabs-bar {
+        padding: 10px 16px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-wrapper">
+
+    <!-- 1. CABEÇALHO E RESUMO EXECUTIVO -->
+    <header class="hero-card">
+      <div class="hero-top">
+        <div>
+          <p class="hero-eyebrow">Documentação Técnica &amp; Protótipo Interativo</p>
+          <h1 class="hero-title">ANÁLISE DE COBRANÇA</h1>
+        </div>
+        <div class="badges-row">
+          <span class="badge badge-tag">Tag: INDIABOY</span>
+          <span class="badge badge-draft">Status: Rascunho (draft)</span>
+          <span class="badge badge-manual">Gatilho: Manual</span>
+          <span class="badge badge-version">Waipe Flow v2</span>
+        </div>
+      </div>
+
+      <div class="hero-meta">
+        <div class="hero-meta-item">
+          <strong>ID do Flow:</strong> <span class="mono-chip">69002c61-1dd5-488c-a4c6-f585435c4b2d</span>
+        </div>
+        <div class="hero-meta-item">
+          <strong>CNPJ consultado:</strong> <span class="mono-chip">32.808.710/0001-39</span>
+        </div>
+        <div class="hero-meta-item">
+          <strong>Relatório Data Lab:</strong> <span class="mono-chip">cmxf12kaw0032ny2nvtzkykod</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4 KPIs Rápidos -->
+    <section class="kpi-grid" aria-label="Indicadores da arquitetura">
+      <article class="kpi-card">
+        <span class="kpi-label">Nós no Fluxo</span>
+        <span class="kpi-value">6 Nós</span>
+        <span class="kpi-sub">1 gatilho, 1 consulta, 2 códigos, 1 e-mail, 1 card</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Conexões (Edges)</span>
+        <span class="kpi-value">6 Conexões</span>
+        <span class="kpi-sub">Com bifurcação e convergência para auditoria</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Tolerância a Falhas</span>
+        <span class="kpi-value">Ativa</span>
+        <span class="kpi-sub"><code>continueOnError: true</code> no nó de e-mail</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Limite do Card</span>
+        <span class="kpi-value">300 Clientes</span>
+        <span class="kpi-sub">Máximo listado na descrição Markdown</span>
+      </article>
+    </section>
+
+    <!-- 2. MAPA INTERATIVO DO FLUXO + SIMULADOR -->
+    <section class="section-card">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>Mapa Interativo do Fluxo &amp; Simulador</h2>
+          <p>Clique em qualquer nó para inspecionar parâmetros e regras, ou execute a simulação passo a passo.</p>
+        </div>
+        <div class="sim-controls">
+          <select id="scenario-select" class="select-input" aria-label="Cenário de simulação">
+            <option value="with_failure">Cenário com 1 Falha (Prioridade Alta)</option>
+            <option value="all_success">Cenário 100% Sucesso (Prioridade Média)</option>
+          </select>
+          <button id="btn-simulate" class="btn btn-primary" type="button">
+            <span>▶ Simular Execução</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="section-body">
+        <div class="flow-workspace">
+          <!-- Diagrama + Console -->
+          <div class="flow-canvas-box">
+            <div class="flow-diagram" role="region" aria-label="Diagrama de nós do fluxo">
+
+              <!-- Nó 1 -->
+              <button type="button" class="flow-node selected" data-node="af1a95d5-17b2-46cb-8e8a-2c8ffdcb2e16">
+                <div class="node-head">
+                  <span class="node-step">Passo 1</span>
+                  <span class="node-type-pill">trigger_manual</span>
+                </div>
+                <div class="node-name">Manual</div>
+                <div class="node-desc-short">Inicia a execução sob demanda pelo operador.</div>
+              </button>
+
+              <div class="flow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+              </div>
+
+              <!-- Nó 2 -->
+              <button type="button" class="flow-node" data-node="waipe_data_1">
+                <div class="node-head">
+                  <span class="node-step">Passo 2</span>
+                  <span class="node-type-pill">waipe_data</span>
+                </div>
+                <div class="node-name">Consultar Data Lab</div>
+                <div class="node-desc-short">Busca contas em aberto do CNPJ 32.808.710/0001-39.</div>
+              </button>
+
+              <div class="flow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+              </div>
+
+              <!-- Nó 3 -->
+              <button type="button" class="flow-node" data-node="code_separar_1">
+                <div class="node-head">
+                  <span class="node-step">Passo 3</span>
+                  <span class="node-type-pill">code</span>
+                </div>
+                <div class="node-name">Separar contas em aberto</div>
+                <div class="node-desc-short">Desempacota `dados`, normaliza colunas e calcula atraso.</div>
+              </button>
+
+              <div class="flow-arrow" aria-hidden="true">
+                <span>Bifurcação (envia itens para os dois ramos)</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+              </div>
+
+              <!-- Bifurcação: Ramo A e Ramo B -->
+              <div class="branch-container">
+                <div class="branch-col">
+                  <span class="branch-label branch-a">Ramo A — Disparo</span>
+                  <button type="button" class="flow-node" data-node="gmail_send_1">
+                    <div class="node-head">
+                      <span class="node-step">Passo 4</span>
+                      <span class="node-type-pill">gmail_send</span>
+                    </div>
+                    <div class="node-name">Enviar e-mail de cobrança</div>
+                    <div class="node-desc-short">Dispara 1 e-mail HTML por conta (continueOnError: true).</div>
+                  </button>
+                </div>
+
+                <div class="branch-col">
+                  <span class="branch-label branch-b">Ramo B — Espelho de Dados</span>
+                  <div class="direct-pipe">
+                    Conexão Direta<br>
+                    <small>Repassa os dados originais de cada conta (`_origem: 'conta'`) direto para o Passo 5</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flow-arrow" aria-hidden="true">
+                <span>Convergência (contas + retornos do Gmail)</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+              </div>
+
+              <!-- Nó 5 -->
+              <button type="button" class="flow-node" data-node="code_resumo_1">
+                <div class="node-head">
+                  <span class="node-step">Passo 5</span>
+                  <span class="node-type-pill">code</span>
+                </div>
+                <div class="node-name">Montar resumo dos envios</div>
+                <div class="node-desc-short">Cruza `idConta`, ordena falhas/atraso e gera Markdown.</div>
+              </button>
+
+              <div class="flow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+              </div>
+
+              <!-- Nó 6 -->
+              <button type="button" class="flow-node" data-node="waipe_canvas_1">
+                <div class="node-head">
+                  <span class="node-step">Passo 6</span>
+                  <span class="node-type-pill">waipe_canvas</span>
+                </div>
+                <div class="node-name">Criar card do resumo de cobrança</div>
+                <div class="node-desc-short">Cria 1 card consolidado no board do Waipe Canvas.</div>
+              </button>
+
+            </div>
+
+            <!-- Console de Logs -->
+            <div class="console-box">
+              <div class="console-header">
+                <span>Console de Execução (Logs do Fluxo)</span>
+                <span id="console-status">Pronto para simular</span>
+              </div>
+              <div id="console-body" class="console-body">
+                <div class="log-line"><span class="log-time">[--:--:--]</span> Clique em <strong>"▶ Simular Execução"</strong> para acompanhar o fluxo rodando em tempo real.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inspetor do Nó -->
+          <aside id="node-inspector" class="inspector-panel" aria-live="polite">
+            <!-- Preenchido via JS -->
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. RESULTADOS ESPERADOS (COM ABAS INTERATIVAS) -->
+    <section class="section-card">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>Resultados Esperados &amp; Especificação Técnica</h2>
+          <p>Visualize exatamente o e-mail entregue ao cliente, o card gerado no Waipe Canvas e as regras de leitura do Data Lab.</p>
+        </div>
+      </div>
+
+      <div class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="tab-email">
+          Preview do E-mail Enviado
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-card">
+          Preview do Card no Waipe Canvas
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-mapping">
+          Mapeamento de Colunas (Data Lab)
+        </button>
+      </div>
+
+      <!-- Aba 1: Preview do E-mail -->
+      <div id="tab-email" class="tab-panel active" role="tabpanel">
+        <div class="email-toolbar">
+          <div>
+            <strong style="font-size: 13px; color: var(--navy);">Simular e-mail para o cliente:</strong>
+          </div>
+          <select id="email-client-select" class="select-input" aria-label="Selecionar cliente simulado"></select>
+        </div>
+
+        <div class="email-meta-grid">
+          <div><strong>Destinatário atual (JSON):</strong> <span class="mono-chip" style="background: var(--amber-soft); color: var(--amber);">lucassantos.londrisoft@gmail.com (fixed)</span></div>
+          <div><strong>E-mail do cliente no cadastro:</strong> <span id="email-meta-real" class="mono-chip" style="background: var(--surface-alt); color: var(--text);"></span></div>
+          <div style="grid-column: 1 / -1;"><strong>Assunto:</strong> <span id="email-meta-subject"></span></div>
+        </div>
+
+        <div id="email-preview-container" class="email-preview-shell">
+          <!-- HTML exato do nó gmail_send_1 renderizado aqui -->
+        </div>
+      </div>
+
+      <!-- Aba 2: Preview do Card no Waipe Canvas -->
+      <div id="tab-card" class="tab-panel" role="tabpanel">
+        <div class="canvas-card-wrapper">
+          <div class="canvas-card-top">
+            <div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px;">
+                <span id="card-priority-badge" class="priority-badge priority-high">ALTA (high)</span>
+                <span class="canvas-tag">#cobranca</span>
+                <span style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">Board: 462e29b0-e2d5-4236-a6b2-c0f5c791d73f</span>
+              </div>
+              <h3 id="card-title-preview" class="canvas-card-title"></h3>
+            </div>
+            <button id="btn-copy-md" type="button" class="btn btn-secondary">
+              <span>Copiar Markdown do Card</span>
+            </button>
+          </div>
+
+          <div class="canvas-card-body">
+            <div class="canvas-summary-grid" id="card-summary-grid"></div>
+
+            <div>
+              <h4 style="font-size: 14px; color: var(--navy); margin-bottom: 4px;">Status por cliente</h4>
+              <p style="font-size: 12px; color: var(--text-muted); font-style: italic; margin-bottom: 12px;">
+                Ordenação real do código: falhas primeiro; depois quem está há mais tempo em aberto.
+              </p>
+              <ul id="card-clients-list" class="client-status-list"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aba 3: Mapeamento de Colunas (Data Lab) -->
+      <div id="tab-mapping" class="tab-panel" role="tabpanel">
+        <div class="search-bar">
+          <input id="mapping-search" type="search" class="search-input" placeholder="Filtrar por campo ou sinônimo (ex: valor, sacado, vencimento)...">
+          <span id="mapping-count" style="font-size: 12px; color: var(--text-muted); font-weight: 600;">8 campos mapeados</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>Campo Padronizado</th>
+                <th>Sinônimos Aceitos do Data Lab</th>
+                <th>Tratamento / Regra Aplicada</th>
+              </tr>
+            </thead>
+            <tbody id="mapping-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="info-callout">
+          <strong>Regras de Normalização e Cálculo no nó <code>Separar contas em aberto</code>:</strong><br>
+          • <strong>Leitura tolerante (<code>norm</code>):</strong> Remove acentos (NFD), converte para minúsculas e ignora espaços, hífens e underscores (<code>"Data Vencimento"</code>, <code>"data_vencimento"</code> e <code>"dataVencimento"</code> são tratados como idênticos).<br>
+          • <strong>Moeda BR (<code>num</code> &amp; <code>brl</code>):</strong> Converte textos no padrão brasileiro (<code>1.234,56</code>) ou numérico puro para número (<code>valorNumero</code>) e formata em <code>R$</code> (<code>valor</code>).<br>
+          • <strong>Cálculo de <code>diasEmAberto</code>:</strong> Compara a data de hoje no fuso <code>America/Sao_Paulo</code> com <code>dataVencimentoISO</code>. Valores positivos indicam atraso; <code>0</code> indica que vence hoje; negativos indicam contas a vencer.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. DADOS DOS NÓS DO FLUXO (FIÉIS AO JSON EXPORTADO)
+    // =========================================================================
+    const NODES_DATA = {
+      'af1a95d5-17b2-46cb-8e8a-2c8ffdcb2e16': {
+        name: 'Manual',
+        type: 'trigger_manual',
+        id: 'af1a95d5-17b2-46cb-8e8a-2c8ffdcb2e16',
+        role: 'Ponto de entrada do fluxo. Permite que o operador dispare a análise e o envio de cobranças manualmente pelo canvas do Waipe.',
+        params: [
+          { key: 'triggerType', val: 'manual' },
+          { key: 'status', val: 'draft (Rascunho)' }
+        ],
+        rules: [
+          'Não recebe parâmetros externos de entrada.',
+          'Ideal para testes assistidos; pode ser substituído por gatilho agendado (cron) em produção.'
+        ]
+      },
+      'waipe_data_1': {
+        name: 'Consultar Data Lab',
+        type: 'waipe_data',
+        id: 'waipe_data_1',
+        role: 'Consulta o relatório configurado no Waipe Data Lab para extrair as contas em aberto da empresa selecionada.',
+        params: [
+          { key: 'dataSource', val: 'data_lab' },
+          { key: 'companyIds', val: '["32808710000139"] (fixed)' },
+          { key: 'dataLabReportId', val: 'cmxf12kaw0032ny2nvtzkykod' }
+        ],
+        rules: [
+          'Retorna os registros aninhados em `dados -> [ { dados: [contas], totalRegistros, erros } ]`.',
+          'Requer conector/credencial do Data Lab ativa no ambiente.'
+        ]
+      },
+      'code_separar_1': {
+        name: 'Separar contas em aberto',
+        type: 'code',
+        id: 'code_separar_1',
+        role: 'Desempacota recursivamente (até 6 níveis) os arrays do Data Lab, padroniza os nomes das colunas, formata valores em R$ e datas em DD/MM/AAAA, e gera 1 item por conta.',
+        params: [
+          { key: 'mode', val: 'all_items' },
+          { key: 'fusoHorario', val: 'America/Sao_Paulo' },
+          { key: 'idConta', val: 'Gerado sequencialmente (C1, C2, ...)' },
+          { key: '_origem', val: "'conta' (usado na convergência do Passo 5)" }
+        ],
+        rules: [
+          'Leitura tolerante de colunas: ignora acentos, maiúsculas, espaços e "_".',
+          'Calcula `diasEmAberto` (positivo = atrasado, 0 = vence hoje, negativo = a vencer) e `diasAtraso`.',
+          'Bifurca a saída para o nó de e-mail (Ramo A) e diretamente para o resumo (Ramo B).'
+        ]
+      },
+      'gmail_send_1': {
+        name: 'Enviar e-mail de cobrança',
+        type: 'gmail_send',
+        id: 'gmail_send_1',
+        role: 'Envia um e-mail HTML responsivo de aviso financeiro para cada conta recebida do Passo 3.',
+        params: [
+          { key: 'credentialId', val: 'CREDENTIAL_REDACTED (reconfigurar)' },
+          { key: 'to / toMode', val: 'lucassantos.londrisoft@gmail.com (fixed)' },
+          { key: 'subject', val: 'Aviso de conta em aberto — vencimento em {{ $json.dataVencimento }}' },
+          { key: 'bodyType / bodyMode', val: 'html / expression' },
+          { key: 'continueOnError', val: 'true (falhas não interrompem o fluxo)' }
+        ],
+        rules: [
+          'Usa layout em tabelas com CSS inline compatível com Gmail, Outlook e Apple Mail.',
+          'Em caso de erro no disparo de um cliente, o fluxo continua para os demais e registra a falha no Passo 5.'
+        ]
+      },
+      'code_resumo_1': {
+        name: 'Montar resumo dos envios',
+        type: 'code',
+        id: 'code_resumo_1',
+        role: 'Recebe os itens concatenados do Passo 3 (contas) e do Passo 4 (retornos do Gmail), cruza cada conta pelo `idConta` e monta UM único resumo consolidado em Markdown.',
+        params: [
+          { key: 'mode', val: 'all_items' },
+          { key: 'LIMITE_LINHAS', val: '300 clientes listados na descrição' },
+          { key: 'prioridade', val: "falhas.length ? 'high' : 'medium'" }
+        ],
+        rules: [
+          'Ordena a lista colocando falhas primeiro e, em seguida, clientes com mais dias em aberto.',
+          'Calcula total de contas, enviados (✅), falhas (❌), valor total em aberto e valor das cobranças enviadas.'
+        ]
+      },
+      'waipe_canvas_1': {
+        name: 'Criar card do resumo de cobrança',
+        type: 'waipe_canvas',
+        id: 'waipe_canvas_1',
+        role: 'Cria um card consolidado no board do Waipe Canvas para acompanhamento da equipe financeira.',
+        params: [
+          { key: 'operation', val: 'create_card' },
+          { key: 'boardId', val: '462e29b0-e2d5-4236-a6b2-c0f5c791d73f' },
+          { key: 'title', val: '{{ $node["Montar resumo dos envios"].json.titulo }}' },
+          { key: 'description', val: '{{ $node["Montar resumo dos envios"].json.descricao }}' },
+          { key: 'priority', val: '{{ $node["Montar resumo dos envios"].json.prioridade }}' },
+          { key: 'tags', val: 'cobranca (fixed)' }
+        ],
+        rules: [
+          'Cria apenas UM card por execução, contendo o resumo geral e o status individual de cada cliente.',
+          'Se `continueOnError: false`, qualquer erro na criação do card interrompe e sinaliza falha na execução.'
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. DADOS DE MAPEAMENTO DE COLUNAS (FIÉIS AO CÓDIGO DE code_separar_1)
+    // =========================================================================
+    const COLUMN_MAPPING = [
+      {
+        field: 'nome',
+        synonyms: ['nome', 'razaoSocial', 'cliente', 'nomeCliente', 'nomeFantasia', 'sacado', 'pessoa'],
+        rule: 'Convertido para texto; usado na saudação do e-mail e no resumo do card.'
+      },
+      {
+        field: 'razaoSocial',
+        synonyms: ['razaoSocial'],
+        rule: 'Se ausente, faz fallback automático para o campo `nome`.'
+      },
+      {
+        field: 'cpfCnpj',
+        synonyms: ['cpfCnpj', 'cnpjCpf', 'documento', 'cnpj', 'cpf'],
+        rule: 'Exibido entre parênteses ao lado do nome do cliente no card do Waipe Canvas.'
+      },
+      {
+        field: 'telefone',
+        synonyms: ['telefone', 'celular', 'whatsapp', 'fone', 'telefoneCelular'],
+        rule: 'Padronizado como texto para uso futuro (ex.: disparo via WhatsApp).'
+      },
+      {
+        field: 'email',
+        synonyms: ['email', 'eMail', 'emailCliente'],
+        rule: 'Endereço do cliente; deve ser usado em `{{ $json.email }}` ao passar para produção.'
+      },
+      {
+        field: 'valor',
+        synonyms: ['valor', 'valorAberto', 'valorEmAberto', 'saldo', 'saldoAberto', 'valorTitulo', 'valorOriginal', 'valorParcela'],
+        rule: 'Converte formato BR (1.234,56) para `valorNumero` e formata `valor` em R$ (pt-BR).'
+      },
+      {
+        field: 'dataEmissao',
+        synonyms: ['dataEmissao', 'emissao', 'dtEmissao'],
+        rule: 'Aceita ISO (AAAA-MM-DD) ou BR (DD/MM/AAAA) e padroniza em DD/MM/AAAA.'
+      },
+      {
+        field: 'dataVencimento',
+        synonyms: ['dataVencimento', 'vencimento', 'dtVencimento'],
+        rule: 'Padroniza em BR e ISO; usado para calcular `diasEmAberto` e `diasAtraso`.'
+      }
+    ];
+
+    // =========================================================================
+    // 3. CENÁRIOS DE SIMULAÇÃO (LÓGICA REAL DO FLUXO)
+    // =========================================================================
+    const BASE_CLIENTS = [
+      {
+        idConta: 'C1',
+        nome: 'Comercial Alpha Ltda',
+        cpfCnpj: '12.345.678/0001-90',
+        email: 'financeiro@comercialalpha.com.br',
+        valorNumero: 2450.00,
+        dataEmissao: '15/10/2026',
+        dataVencimento: '20/11/2026',
+        diasEmAberto: 19
+      },
+      {
+        idConta: 'C2',
+        nome: 'Indústria Beta S/A',
+        cpfCnpj: '98.765.432/0001-10',
+        email: 'contas@industriabeta.com.br',
+        valorNumero: 4890.50,
+        dataEmissao: '01/11/2026',
+        dataVencimento: '09/12/2026',
+        diasEmAberto: 0
+      },
+      {
+        idConta: 'C3',
+        nome: 'Distribuidora Gama ME',
+        cpfCnpj: '45.123.789/0001-55',
+        email: 'cobranca@gamadist.com.br',
+        valorNumero: 1000.00,
+        dataEmissao: '10/04/2026',
+        dataVencimento: '30/12/2026',
+        diasEmAberto: -21
+      },
+      {
+        idConta: 'C4',
+        nome: 'Serviços Delta EIRELI',
+        cpfCnpj: '33.222.111/0001-04',
+        email: 'invalido@delta-sem-mx.xyz',
+        valorNumero: 1750.00,
+        dataEmissao: '05/10/2026',
+        dataVencimento: '05/11/2026',
+        diasEmAberto: 34
+      }
+    ];
+
+    let currentScenario = 'with_failure';
+    let currentCardMarkdown = '';
+    let isSimulating = false;
+
+    const brl = (n) => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    const textoDias = (d) => {
+      if (d === null || d === undefined) return 'sem vencimento';
+      if (d > 0) return `${d} dia${d === 1 ? '' : 's'} em aberto`;
+      if (d === 0) return 'vence hoje';
+      return `a vencer em ${-d} dia${d === -1 ? '' : 's'}`;
+    };
+
+    function getScenarioRows(scenario) {
+      const rows = BASE_CLIENTS.map((c, idx) => {
+        const fail = scenario === 'with_failure' && c.idConta === 'C4';
+        return {
+          ...c,
+          valor: brl(c.valorNumero),
+          ok: !fail,
+          statusTexto: fail
+            ? 'Falha: SMTP 550 Recipient address rejected'
+            : `Enviado (id msg_19b8a${idx + 1}f0)`
+        };
+      });
+      // Ordenação idêntica ao código real: falhas primeiro; depois maior diasEmAberto
+      rows.sort((a, b) => (a.ok - b.ok) || ((b.diasEmAberto ?? -1e9) - (a.diasEmAberto ?? -1e9)));
+      return rows;
+    }
+
+    // =========================================================================
+    // 4. INSPETOR DO NÓ
+    // =========================================================================
+    function renderInspector(nodeId) {
+      const data = NODES_DATA[nodeId];
+      if (!data) return;
+
+      document.querySelectorAll('.flow-node').forEach((el) => {
+        el.classList.toggle('selected', el.dataset.node === nodeId);
+      });
+
+      const paramsHtml = data.params
+        .map((p) => `<li class="param-item"><span class="param-key">${p.key}</span><span class="param-val">${p.val}</span></li>`)
+        .join('');
+
+      const rulesHtml = data.rules.map((r) => `<li>${r}</li>`).join('');
+
+      document.getElementById('node-inspector').innerHTML = `
+        <div class="inspector-header">
+          <div class="inspector-kicker">Inspetor do Nó</div>
+          <h3 class="inspector-title">${data.name}</h3>
+          <div class="inspector-ids">
+            <span class="id-tag">Tipo: ${data.type}</span>
+            <span class="id-tag">ID: ${data.id}</span>
+          </div>
+        </div>
+        <div class="inspector-block">
+          <h4>Função no Fluxo</h4>
+          <p>${data.role}</p>
+        </div>
+        <div class="inspector-block">
+          <h4>Parâmetros Configurados</h4>
+          <ul class="param-list">${paramsHtml}</ul>
+        </div>
+        <div class="inspector-block">
+          <h4>Regras de Negócio</h4>
+          <ul class="rules-list">${rulesHtml}</ul>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. PREVIEW DO E-MAIL (HTML EXATO DO NÓ gmail_send_1)
+    // =========================================================================
+    function populateEmailSelector() {
+      const select = document.getElementById('email-client-select');
+      select.innerHTML = BASE_CLIENTS.map(
+        (c, i) => `<option value="${i}">${c.nome} — ${brl(c.valorNumero)} (venc. ${c.dataVencimento})</option>`
+      ).join('');
+      renderEmailPreview(0);
+    }
+
+    function renderEmailPreview(index) {
+      const c = BASE_CLIENTS[index] || BASE_CLIENTS[0];
+      const valorFmt = brl(c.valorNumero);
+
+      document.getElementById('email-meta-real').textContent = c.email;
+      document.getElementById('email-meta-subject').textContent = `Aviso de conta em aberto — vencimento em ${c.dataVencimento}`;
+
+      // Layout HTML exato configurado no nó gmail_send_1
+      document.getElementById('email-preview-container').innerHTML = `
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;padding:32px 12px;font-family:Arial,Helvetica,sans-serif;color:#333333;">
+          <tr>
+            <td align="center">
+              <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;background-color:#ffffff;border-radius:8px;overflow:hidden;">
+                <tr>
+                  <td style="background-color:#1e3a5f;padding:28px 32px;text-align:left;">
+                    <p style="margin:0;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#a8c5e5;font-weight:bold;">Aviso financeiro</p>
+                    <h1 style="margin:6px 0 0;font-size:22px;color:#ffffff;font-weight:bold;line-height:1.3;">Conta em aberto</h1>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:32px;">
+                    <p style="margin:0 0 16px;font-size:16px;line-height:1.5;color:#1f2937;">Olá, <strong>${c.nome}</strong>.</p>
+                    <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#4b5563;">Identificamos uma conta em aberto em seu cadastro. Seguem os dados para conferência:</p>
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;margin-bottom:24px;">
+                      <tr>
+                        <td style="padding:20px;">
+                          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                            <tr>
+                              <td style="padding:8px 0;font-size:14px;color:#64748b;border-bottom:1px solid #e2e8f0;">Valor</td>
+                              <td align="right" style="padding:8px 0;font-size:18px;font-weight:bold;color:#1e3a5f;border-bottom:1px solid #e2e8f0;">${valorFmt}</td>
+                            </tr>
+                            <tr>
+                              <td style="padding:10px 0;font-size:14px;color:#64748b;border-bottom:1px solid #e2e8f0;">Data de emissão</td>
+                              <td align="right" style="padding:10px 0;font-size:14px;font-weight:bold;color:#1f2937;border-bottom:1px solid #e2e8f0;">${c.dataEmissao}</td>
+                            </tr>
+                            <tr>
+                              <td style="padding:10px 0 0;font-size:14px;color:#64748b;">Data de vencimento</td>
+                              <td align="right" style="padding:10px 0 0;font-size:14px;font-weight:bold;color:#b91c1c;">${c.dataVencimento}</td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                    </table>
+                    <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#4b5563;">Solicitamos, por gentileza, a regularização do pagamento.</p>
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#fffbeb;border-left:4px solid #f59e0b;border-radius:4px;margin-bottom:28px;">
+                      <tr>
+                        <td style="padding:12px 16px;font-size:13px;line-height:1.5;color:#92400e;">Caso já tenha efetuado o pagamento, desconsidere esta mensagem.</td>
+                      </tr>
+                    </table>
+                    <p style="margin:0;font-size:15px;line-height:1.6;color:#1f2937;">Atenciosamente,<br><strong>Setor Financeiro</strong></p>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="background-color:#f8fafc;padding:18px 32px;border:1px solid #e2e8f0;text-align:center;">
+                    <p style="margin:0;font-size:12px;color:#94a3b8;line-height:1.5;">Este é um e-mail automático. Em caso de dúvidas, entre em contato com o setor financeiro.</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      `;
+    }
+
+    // =========================================================================
+    // 6. PREVIEW DO CARD NO WAIPE CANVAS (LÓGICA REAL DE code_resumo_1)
+    // =========================================================================
+    function renderCanvasCard(scenario) {
+      const rows = getScenarioRows(scenario);
+      const enviados = rows.filter((r) => r.ok);
+      const falhas = rows.filter((r) => !r.ok);
+      const valorTotal = rows.reduce((acc, r) => acc + r.valorNumero, 0);
+      const valorEnviado = enviados.reduce((acc, r) => acc + r.valorNumero, 0);
+      const hoje = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+
+      const titulo = `Cobrança: resumo dos envios de ${hoje} (${enviados.length} de ${rows.length} enviados)`;
+      const isHigh = falhas.length > 0;
+
+      document.getElementById('card-title-preview').textContent = titulo;
+      const prioEl = document.getElementById('card-priority-badge');
+      prioEl.textContent = isHigh ? 'ALTA (high)' : 'MÉDIA (medium)';
+      prioEl.className = `priority-badge ${isHigh ? 'priority-high' : 'priority-medium'}`;
+
+      document.getElementById('card-summary-grid').innerHTML = `
+        <div class="canvas-stat"><div class="canvas-stat-label">Data do envio</div><div class="canvas-stat-val">${hoje}</div></div>
+        <div class="canvas-stat"><div class="canvas-stat-label">Contas processadas</div><div class="canvas-stat-val">${rows.length}</div></div>
+        <div class="canvas-stat"><div class="canvas-stat-label">Enviados / Falhas</div><div class="canvas-stat-val">${enviados.length} ✅ &nbsp;|&nbsp; ${falhas.length} ❌</div></div>
+        <div class="canvas-stat"><div class="canvas-stat-label">Valor total em aberto</div><div class="canvas-stat-val">${brl(valorTotal)}</div></div>
+        <div class="canvas-stat"><div class="canvas-stat-label">Valor das cobranças enviadas</div><div class="canvas-stat-val">${brl(valorEnviado)}</div></div>
+      `;
+
+      document.getElementById('card-clients-list').innerHTML = rows.map((r) => `
+        <li class="client-status-item ${r.ok ? '' : 'is-fail'}">
+          <div>
+            <strong>${r.ok ? '✅' : '❌'} ${r.nome}</strong>
+            <span style="color: var(--text-muted); font-size: 12px;">(${r.cpfCnpj})</span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12.5px;">
+            <strong style="color: var(--navy);">${r.valor}</strong>
+            <span>| venc. ${r.dataVencimento}</span>
+            <span>| ${textoDias(r.diasEmAberto)}</span>
+            <span style="color: ${r.ok ? 'var(--green)' : 'var(--red)'}; font-weight: 600;">| ${r.statusTexto}</span>
+          </div>
+        </li>
+      `).join('');
+
+      // Monta o Markdown exato gerado por code_resumo_1
+      const md = [
+        '## Resumo dos envios de cobrança',
+        '',
+        `**Data do envio:** ${hoje}`,
+        `**Contas processadas:** ${rows.length}`,
+        `**E-mails enviados:** ${enviados.length} ✅  |  **Falhas:** ${falhas.length} ❌`,
+        `**Valor total em aberto:** ${brl(valorTotal)}`,
+        `**Valor das cobranças enviadas:** ${brl(valorEnviado)}`,
+        '',
+        '### Status por cliente',
+        '_Cliente | valor | vencimento | dias em aberto | status do envio_',
+        ''
+      ];
+      rows.forEach((r) => {
+        md.push(`- ${r.ok ? '✅' : '❌'} **${r.nome}** (${r.cpfCnpj}) | ${r.valor} | venc. ${r.dataVencimento} | ${textoDias(r.diasEmAberto)} | ${r.statusTexto}`);
+      });
+      currentCardMarkdown = md.join('\n');
+    }
+
+    // =========================================================================
+    // 7. TABELA DE MAPEAMENTO DE COLUNAS COM BUSCA
+    // =========================================================================
+    function renderMappingTable(filterText = '') {
+      const q = filterText.trim().toLowerCase();
+      const filtered = COLUMN_MAPPING.filter((item) => {
+        if (!q) return true;
+        return (
+          item.field.toLowerCase().includes(q) ||
+          item.rule.toLowerCase().includes(q) ||
+          item.synonyms.some((s) => s.toLowerCase().includes(q))
+        );
+      });
+
+      document.getElementById('mapping-count').textContent = `${filtered.length} de ${COLUMN_MAPPING.length} campos`;
+      document.getElementById('mapping-tbody').innerHTML = filtered.map((item) => `
+        <tr>
+          <td><strong style="font-family: var(--font-mono); color: var(--navy);">${item.field}</strong></td>
+          <td>${item.synonyms.map((s) => `<span class="synonym-pill">${s}</span>`).join('')}</td>
+          <td>${item.rule}</td>
+        </tr>
+      `).join('') || `<tr><td colspan="3" style="text-align:center; color: var(--text-muted);">Nenhum campo encontrado para "${filterText}".</td></tr>`;
+    }
+
+    // =========================================================================
+    // 8. SIMULADOR PASSO A PASSO
+    // =========================================================================
+    function appendLog(nodeLabel, msg, type = '') {
+      const body = document.getElementById('console-body');
+      const now = new Date().toLocaleTimeString('pt-BR');
+      const line = document.createElement('div');
+      line.className = `log-line ${type}`;
+      line.innerHTML = `<span class="log-time">[${now}]</span><span class="log-node">[${nodeLabel}]</span> ${msg}`;
+      body.appendChild(line);
+      body.scrollTop = body.scrollHeight;
+    }
+
+    const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+
+    async function runSimulation() {
+      if (isSimulating) return;
+      isSimulating = true;
+
+      const btn = document.getElementById('btn-simulate');
+      const statusEl = document.getElementById('console-status');
+      const consoleBody = document.getElementById('console-body');
+      const scenario = document.getElementById('scenario-select').value;
+      currentScenario = scenario;
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Executando...';
+      statusEl.textContent = 'Em execução';
+      consoleBody.innerHTML = '';
+
+      // Limpa estados visuais anteriores
+      document.querySelectorAll('.flow-node').forEach((n) => n.classList.remove('running', 'done', 'done-warn'));
+
+      const steps = [
+        {
+          id: 'af1a95d5-17b2-46cb-8e8a-2c8ffdcb2e16',
+          label: 'Manual',
+          log: () => appendLog('Manual', 'Execução manual iniciada no fluxo ANÁLISE DE COBRANÇA.', 'log-ok')
+        },
+        {
+          id: 'waipe_data_1',
+          label: 'Consultar Data Lab',
+          log: () => appendLog('Consultar Data Lab', 'Relatório cmxf12kaw0032ny2nvtzkykod consultado para CNPJ 32.808.710/0001-39 (4 registros).', 'log-ok')
+        },
+        {
+          id: 'code_separar_1',
+          label: 'Separar contas em aberto',
+          log: () => {
+            appendLog('Separar contas em aberto', 'Contas recebidas: 4 (Data Lab informou 4)');
+            appendLog('Separar contas em aberto', 'Colunas recebidas do Data Lab: nome, cpfCnpj, email, valorAberto, dtEmissao, dtVencimento', 'log-ok');
+          }
+        },
+        {
+          id: 'gmail_send_1',
+          label: 'Enviar e-mail de cobrança',
+          warn: scenario === 'with_failure',
+          log: () => {
+            if (scenario === 'with_failure') {
+              appendLog('Enviar e-mail de cobrança', '3 e-mails enviados com sucesso. 1 falha capturada (continueOnError: true): Serviços Delta EIRELI.', 'log-warn');
+            } else {
+              appendLog('Enviar e-mail de cobrança', '4 de 4 e-mails HTML enviados com sucesso via Gmail.', 'log-ok');
+            }
+          }
+        },
+        {
+          id: 'code_resumo_1',
+          label: 'Montar resumo dos envios',
+          log: () => {
+            appendLog('Montar resumo dos envios', 'Contas: 4 | retornos do Gmail: 4');
+            appendLog('Montar resumo dos envios', `Resumo Markdown gerado. Prioridade definida: ${scenario === 'with_failure' ? 'high' : 'medium'}.`, 'log-ok');
+          }
+        },
+        {
+          id: 'waipe_canvas_1',
+          label: 'Criar card do resumo de cobrança',
+          log: () => appendLog('Criar card do resumo de cobrança', 'Card criado no board 462e29b0-e2d5-4236-a6b2-c0f5c791d73f com tag "cobranca".', 'log-ok')
+        }
+      ];
+
+      for (const step of steps) {
+        const el = document.querySelector(`.flow-node[data-node="${step.id}"]`);
+        if (el) el.classList.add('running');
+        renderInspector(step.id);
+        await wait(550);
+        step.log();
+        if (el) {
+          el.classList.remove('running');
+          el.classList.add(step.warn ? 'done-warn' : 'done');
+        }
+      }
+
+      renderCanvasCard(scenario);
+      statusEl.textContent = 'Concluído';
+      btn.disabled = false;
+      btn.innerHTML = '<span>▶ Simular Execução</span>';
+      isSimulating = false;
+    }
+
+    // =========================================================================
+    // 9. EVENTOS E INICIALIZAÇÃO
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Inicializa painéis
+      renderInspector('af1a95d5-17b2-46cb-8e8a-2c8ffdcb2e16');
+      populateEmailSelector();
+      renderCanvasCard(currentScenario);
+      renderMappingTable();
+
+      // Clique nos nós do diagrama
+      document.querySelectorAll('.flow-node').forEach((nodeEl) => {
+        nodeEl.addEventListener('click', () => renderInspector(nodeEl.dataset.node));
+      });
+
+      // Simulador e seletor de cenário
+      document.getElementById('btn-simulate').addEventListener('click', runSimulation);
+      document.getElementById('scenario-select').addEventListener('change', (e) => {
+        currentScenario = e.target.value;
+        renderCanvasCard(currentScenario);
+      });
+
+      // Troca de abas
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+          document.getElementById(btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      // Seletor de cliente no preview do e-mail
+      document.getElementById('email-client-select').addEventListener('change', (e) => {
+        renderEmailPreview(Number(e.target.value));
+      });
+
+      // Copiar Markdown do Card (compatível com iframes)
+      document.getElementById('btn-copy-md').addEventListener('click', () => {
+        const ta = document.createElement('textarea');
+        ta.value = currentCardMarkdown;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          const btn = document.getElementById('btn-copy-md');
+          btn.textContent = 'Copiado!';
+          setTimeout(() => {
+            btn.textContent = 'Copiar Markdown do Card';
+          }, 2000);
+        } catch (err) {
+          console.error('Erro ao copiar Markdown:', err);
+        }
+        document.body.removeChild(ta);
+      });
+
+      // Busca no mapeamento de colunas
+      document.getElementById('mapping-search').addEventListener('input', (e) => {
+        renderMappingTable(e.target.value);
+      });
+    });
+  </script>
+</body>
+</html>

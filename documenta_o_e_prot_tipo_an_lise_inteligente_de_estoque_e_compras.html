@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentação Técnica e Protótipo — ANÁLISE INTELIGENTE DE ESTOQUE E COMPRAS</title>
+  <style>
+    :root {
+      --navy: #142d4e;
+      --navy-dark: #0d1f36;
+      --navy-light: #1e4273;
+      --navy-soft: #eaf1f8;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+      --amber: #ca8a04;
+      --amber-soft: #fefce8;
+      --amber-border: #fde047;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --green-border: #a7f3d0;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrapper {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* 1. CABEÇALHO E VISÃO GERAL */
+    .hero-card {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .hero-eyebrow {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #93c5fd;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-size: clamp(21px, 3vw, 29px);
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+
+    .hero-summary {
+      font-size: 14.5px;
+      color: #dbeafe;
+      max-width: 960px;
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-tag { background: rgba(37, 99, 235, 0.3); color: #bfdbfe; border: 1px solid rgba(147, 197, 253, 0.4); }
+    .badge-draft { background: rgba(202, 138, 4, 0.25); color: #fef08a; border: 1px solid rgba(250, 204, 21, 0.4); }
+    .badge-trigger { background: rgba(220, 38, 38, 0.22); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.4); }
+    .badge-info { background: rgba(255, 255, 255, 0.14); color: #f1f5f9; border: 1px solid rgba(255, 255, 255, 0.22); }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .hero-meta-item strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .mono-chip {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: rgba(15, 23, 42, 0.4);
+      padding: 2px 7px;
+      border-radius: 4px;
+      color: #e2e8f0;
+      word-break: break-all;
+    }
+
+    .mono-inline {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--navy);
+    }
+
+    /* Section Cards */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .section-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+    }
+
+    .section-title-group h2 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .section-title-group p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .section-body {
+      padding: 24px;
+    }
+
+    /* Controls & Buttons */
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .select-input, .text-input {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .select-input:focus, .text-input:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(20, 45, 78, 0.12);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--navy-light);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--navy);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+      border-color: var(--navy);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    /* 2. MAPA DO FLUXO + INSPETOR */
+    .flow-workspace {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .flow-canvas-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .flow-diagram {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 0;
+    }
+
+    .flow-node {
+      width: 100%;
+      max-width: 330px;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .flow-node:hover {
+      border-color: var(--navy-light);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .flow-node.selected {
+      border-color: var(--navy);
+      background: var(--navy-soft);
+      box-shadow: 0 0 0 3px rgba(20, 45, 78, 0.15);
+    }
+
+    .flow-node.running {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      box-shadow: 0 0 0 4px rgba(202, 138, 4, 0.25);
+    }
+
+    .flow-node.done {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .flow-node.stopped {
+      border-color: var(--text-light);
+      background: #f1f5f9;
+      opacity: 0.75;
+      border-style: dashed;
+    }
+
+    .node-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .node-step {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .node-type-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--navy);
+      background: var(--navy-soft);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .node-disabled-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--red);
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+    }
+
+    .node-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .node-desc-short {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .flow-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--text-muted);
+      padding: 4px 0;
+      font-size: 11px;
+      font-weight: 600;
+      gap: 2px;
+    }
+
+    .flow-arrow svg {
+      width: 18px;
+      height: 18px;
+      color: var(--navy-light);
+    }
+
+    /* Ramificação Paralela */
+    .parallel-branches {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 4px;
+      padding-top: 14px;
+      border-top: 2px dashed var(--border-strong);
+    }
+
+    .branch-box {
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .branch-pill {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .branch-op { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
+    .branch-ger { background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-border); }
+
+    /* Console Terminal */
+    .console-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+
+    .console-header {
+      background: #1e293b;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .console-body {
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-line { word-break: break-word; }
+    .log-time { color: #64748b; margin-right: 6px; }
+    .log-node { color: #38bdf8; font-weight: 600; margin-right: 6px; }
+    .log-ok { color: #34d399; }
+    .log-warn { color: #fbbf24; }
+    .log-muted { color: #94a3b8; }
+
+    /* Inspetor Técnico */
+    .inspector-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .inspector-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .inspector-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+    }
+
+    .inspector-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 2px;
+    }
+
+    .inspector-ids {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .id-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .inspector-block h4 {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .inspector-block p {
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .param-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .param-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .param-key {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .param-val {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    .rules-list {
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* 3. REGRAS DE CLASSIFICAÇÃO E CALCULADORA INTERATIVA */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .rule-card {
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-top-width: 4px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rule-critico { border-top-color: var(--red); background: var(--red-soft); }
+    .rule-atencao { border-top-color: var(--amber); background: var(--amber-soft); }
+    .rule-excesso { border-top-color: var(--blue); background: var(--blue-soft); }
+    .rule-saudavel { border-top-color: var(--green); background: var(--green-soft); }
+
+    .rule-order {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .rule-name {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .rule-critico .rule-name { color: var(--red); }
+    .rule-atencao .rule-name { color: var(--amber); }
+    .rule-excesso .rule-name { color: var(--blue); }
+    .rule-saudavel .rule-name { color: var(--green); }
+
+    .rule-formula {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 6px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      color: var(--text);
+    }
+
+    .rule-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .formula-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 24px;
+    }
+
+    .formula-box h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .formula-code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--text);
+      overflow-x: auto;
+    }
+
+    /* Calculadora Interativa */
+    .calc-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .calc-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .calc-header h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .calc-inputs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .field-group input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+
+    .field-group input:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(20, 45, 78, 0.12);
+    }
+
+    .calc-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .calc-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .calc-stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .calc-stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .st-CRITICO { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
+    .st-ATENCAO { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .st-EXCESSO { background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-border); }
+    .st-SAUDAVEL { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); }
+
+    /* 4. RESULTADOS ESPERADOS (ABAS) */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 12px 24px 0;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      margin-bottom: -1px;
+      transition: color 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--navy); }
+    .tab-btn.active {
+      color: var(--navy);
+      background: var(--surface);
+      border-color: var(--border);
+      border-bottom-color: var(--surface);
+    }
+
+    .tab-panel {
+      display: none;
+      padding: 24px;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Aba 1: Preview do E-mail */
+    .email-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .viewport-toggle {
+      display: inline-flex;
+      background: var(--border);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      gap: 3px;
+    }
+
+    .vp-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .vp-btn.active {
+      background: var(--surface);
+      color: var(--navy);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .email-frame-outer {
+      display: flex;
+      justify-content: center;
+      background: #e2e8f0;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      overflow-x: auto;
+    }
+
+    .email-frame-inner {
+      width: 680px;
+      max-width: 100%;
+      transition: width 0.25s ease;
+      background: #f1f5f9;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .email-frame-inner.mobile-mode {
+      width: 375px;
+    }
+
+    /* Aba 2: Cards no Waipe Canvas */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+
+    .canvas-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-card-head {
+      padding: 16px 18px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .canvas-card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.3;
+    }
+
+    .prio-pill {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .prio-highest { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
+    .prio-high { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+
+    .canvas-card-body {
+      padding: 16px 18px;
+      font-size: 13px;
+      flex: 1;
+    }
+
+    .canvas-card-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+      margin-top: 10px;
+    }
+
+    .canvas-card-list li {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .canvas-card-list strong {
+      color: var(--text);
+    }
+
+    .canvas-card-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 24px;
+      background: var(--green-soft);
+      border: 1px dashed var(--green);
+      border-radius: var(--radius-md);
+      color: var(--navy);
+    }
+
+    .empty-state h3 {
+      font-size: 17px;
+      color: var(--green);
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 13.5px;
+      color: var(--text);
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* Aba 3: Mapeamento de Colunas */
+    .search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 22px;
+    }
+
+    table.doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    table.doc-table th {
+      background: var(--surface-alt);
+      color: var(--navy);
+      font-weight: 700;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.doc-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    table.doc-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .synonym-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin: 2px 4px 2px 0;
+      color: var(--text);
+    }
+
+    .output-fields-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .output-field-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+
+    .output-field-card code {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--navy);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    /* Responsividade */
+    @media (max-width: 1024px) {
+      .flow-workspace { grid-template-columns: 1fr; }
+      .rules-grid { grid-template-columns: repeat(2, 1fr); }
+      .calc-inputs { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .hero-card { padding: 20px; }
+      .parallel-branches { grid-template-columns: 1fr; }
+      .rules-grid { grid-template-columns: 1fr; }
+      .calc-inputs { grid-template-columns: 1fr; }
+      .cards-grid { grid-template-columns: 1fr; }
+      .canvas-card-list { grid-template-columns: 1fr; }
+      .section-header, .section-body, .tab-panel { padding: 16px; }
+      .tabs-bar { padding: 10px 16px 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-wrapper">
+
+    <!-- 1. CABEÇALHO E VISÃO GERAL -->
+    <header class="hero-card">
+      <div class="hero-top">
+        <div>
+          <p class="hero-eyebrow">Documentação Técnica &amp; Protótipo Interativo • Waipe Flow v2</p>
+          <h1 class="hero-title">ANÁLISE INTELIGENTE DE ESTOQUE E COMPRAS</h1>
+        </div>
+        <div class="badges-row">
+          <span class="badge badge-tag">Tag: INDIABOY</span>
+          <span class="badge badge-draft">Status: Draft</span>
+          <span class="badge badge-trigger">Agendamento Diário (07:00 BRT — nó atualmente desabilitado)</span>
+          <span class="badge badge-info">7 Nós • 6 Conexões</span>
+        </div>
+      </div>
+
+      <p class="hero-summary">
+        Cruza automaticamente o saldo atual de estoque com o histórico de vendas dos últimos 90 dias (via Data Lab),
+        classifica cada SKU pela regra de estoque mínimo e cobertura, gera cards individuais de compra no Waipe Canvas
+        para itens urgentes (<strong>CRÍTICO</strong> e <strong>ATENÇÃO</strong>) e dispara um relatório gerencial
+        consolidado em HTML por e-mail.
+      </p>
+
+      <div class="hero-meta">
+        <div class="hero-meta-item">
+          <strong>Flow ID:</strong> <span class="mono-chip">c050dd3c-025f-4340-b548-7cef14aed40a</span>
+        </div>
+        <div class="hero-meta-item">
+          <strong>Empresa (CNPJ):</strong> <span class="mono-chip">32808710000139</span>
+        </div>
+        <div class="hero-meta-item">
+          <strong>Relatório Data Lab:</strong> <span class="mono-chip">cmwut8i45001wny2n0f54gizd</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. MAPA INTERATIVO DO FLUXO + SIMULADOR DE EXECUÇÃO -->
+    <section class="section-card">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>Mapa Interativo do Fluxo &amp; Simulador de Execução</h2>
+          <p>Clique em qualquer nó para inspecionar os parâmetros reais do JSON ou simule o fluxo completo em paralelo.</p>
+        </div>
+        <div class="sim-controls">
+          <select id="scenario-select" class="select-input" aria-label="Selecionar cenário de simulação">
+            <option value="mixed">Estoque Misto (8 SKUs: 2 Críticos, 2 Atenção, 2 Saudáveis, 2 Excesso/Sem Giro)</option>
+            <option value="healthy">Estoque 100% Saudável (0 reposições — Filter barra cards)</option>
+          </select>
+          <button id="btn-simulate" type="button" class="btn btn-primary">
+            <span>▶ Simular Execução</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="section-body">
+        <div class="flow-workspace">
+          <!-- Diagrama + Console -->
+          <div class="flow-canvas-box">
+            <div class="flow-diagram" role="region" aria-label="Arquitetura dos 7 nós do fluxo">
+
+              <!-- Nó 1 -->
+              <button type="button" class="flow-node selected" data-node="trigger_schedule_1">
+                <div class="node-head">
+                  <span class="node-step">1. Gatilho</span>
+                  <span class="node-type-pill">trigger_schedule</span>
+                </div>
+                <div class="node-name">
+                  Agendamento diário
+                  <span class="node-disabled-tag">disabled: true</span>
+                </div>
+                <div class="node-desc-short">Configurado para 07:00 BRT (America/Sao_Paulo).</div>
+              </button>
+
+              <div class="flow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+              </div>
+
+              <!-- Nó 2 -->
+              <button type="button" class="flow-node" data-node="631893f7-0b61-431d-bf2c-1c5f229f253c">
+                <div class="node-head">
+                  <span class="node-step">2. Extração</span>
+                  <span class="node-type-pill">waipe_data</span>
+                </div>
+                <div class="node-name">Waipe Data</div>
+                <div class="node-desc-short">Consulta Data Lab (cmwut8i45001wny2n0f54gizd) da empresa 32808710000139.</div>
+              </button>
+
+              <div class="flow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+              </div>
+
+              <!-- Nó 3 -->
+              <button type="button" class="flow-node" data-node="code_analise_1">
+                <div class="node-head">
+                  <span class="node-step">3. Motor de Regras</span>
+                  <span class="node-type-pill">code</span>
+                </div>
+                <div class="node-name">Analisar estoque</div>
+                <div class="node-desc-short">Desempacota linhas, classifica SKUs e calcula sugestão de compra.</div>
+              </button>
+
+              <div class="flow-arrow" aria-hidden="true">
+                <span>Ramificação Paralela (todos os SKUs classificados seguem para os dois ramos)</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+              </div>
+
+              <!-- Ramificação Paralela: Ramo A e Ramo B -->
+              <div class="parallel-branches">
+                <!-- Ramo A -->
+                <div class="branch-box">
+                  <span class="branch-pill branch-op">Ramo A — Operacional (Compras)</span>
+                  <button type="button" class="flow-node" data-node="filter_reposicao_1">
+                    <div class="node-head">
+                      <span class="node-step">4. Filtro</span>
+                      <span class="node-type-pill">filter</span>
+                    </div>
+                    <div class="node-name">Produtos para reposição</div>
+                    <div class="node-desc-short">Passa apenas CRITICO ou ATENCAO (continueIfEmpty: false).</div>
+                  </button>
+
+                  <div class="flow-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+                  </div>
+
+                  <button type="button" class="flow-node" data-node="waipe_canvas_1">
+                    <div class="node-head">
+                      <span class="node-step">5. Ação</span>
+                      <span class="node-type-pill">waipe_canvas</span>
+                    </div>
+                    <div class="node-name">Criar card de compra</div>
+                    <div class="node-desc-short">Cria 1 card individual por produto urgente no board.</div>
+                  </button>
+                </div>
+
+                <!-- Ramo B -->
+                <div class="branch-box">
+                  <span class="branch-pill branch-ger">Ramo B — Gerencial (Relatório)</span>
+                  <button type="button" class="flow-node" data-node="code_html_1">
+                    <div class="node-head">
+                      <span class="node-step">6. Formatação</span>
+                      <span class="node-type-pill">code</span>
+                    </div>
+                    <div class="node-name">Montar relatório HTML</div>
+                    <div class="node-desc-short">Consolida KPIs e tabela (até 100 itens para evitar corte no Gmail).</div>
+                  </button>
+
+                  <div class="flow-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+                  </div>
+
+                  <button type="button" class="flow-node" data-node="gmail_send_1">
+                    <div class="node-head">
+                      <span class="node-step">7. Disparo</span>
+                      <span class="node-type-pill">gmail_send</span>
+                    </div>
+                    <div class="node-name">Enviar relatório</div>
+                    <div class="node-desc-short">Envia e-mail gerencial para lucassantos.londrisoft@gmail.com.</div>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Console Terminal -->
+            <div class="console-box">
+              <div class="console-header">
+                <span>Console de Execução (Terminal)</span>
+                <span id="console-status">Pronto para simular</span>
+              </div>
+              <div id="console-body" class="console-body">
+                <div class="log-line"><span class="log-time">[--:--:--]</span> Clique em <strong>"▶ Simular Execução"</strong> para executar o fluxo passo a passo.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Painel de Inspeção Técnica -->
+          <aside id="node-inspector" class="inspector-panel" aria-live="polite"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. REGRAS DE CLASSIFICAÇÃO E CALCULADORA INTERATIVA DE SKU -->
+    <section class="section-card">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>Regras de Classificação &amp; Calculadora Interativa de SKU</h2>
+          <p>Ordem exata de avaliação aplicada no nó <strong>Analisar estoque</strong> e simulador em tempo real.</p>
+        </div>
+      </div>
+
+      <div class="section-body">
+        <div class="rules-grid">
+          <article class="rule-card rule-critico">
+            <span class="rule-order">1ª Regra Avaliada</span>
+            <div class="rule-name">🔴 CRÍTICO</div>
+            <div class="rule-formula">estoqueAtual &lt;= estoqueMinimo</div>
+            <p class="rule-note">Gera card com prioridade <strong>highest</strong> e entra no topo da tabela de compras.</p>
+          </article>
+
+          <article class="rule-card rule-atencao">
+            <span class="rule-order">2ª Regra Avaliada</span>
+            <div class="rule-name">🟡 ATENÇÃO</div>
+            <div class="rule-formula">estoqueAtual &lt;= estoqueMinimo * 1.20</div>
+            <p class="rule-note">Margem de 20% (<span class="mono-inline">MARGEM_ATENCAO = 0.20</span>). Gera card com prioridade <strong>high</strong>.</p>
+          </article>
+
+          <article class="rule-card rule-excesso">
+            <span class="rule-order">3ª Regra Avaliada</span>
+            <div class="rule-name">🔵 EXCESSO</div>
+            <div class="rule-formula">vendas90Dias &lt;= 0 OU coberturaDias &gt; 120</div>
+            <p class="rule-note"><span class="mono-inline">DIAS_EXCESSO = 120</span>. Marca <span class="mono-inline">giroLento = true</span> se vendas90Dias &lt;= 0.</p>
+          </article>
+
+          <article class="rule-card rule-saudavel">
+            <span class="rule-order">4ª Regra (Demais Casos)</span>
+            <div class="rule-name">🟢 SAUDÁVEL</div>
+            <div class="rule-formula">Acima de mínimo + 20% e cobertura &lt;= 120d</div>
+            <p class="rule-note">Estoque equilibrado. Não gera card de compra (<span class="mono-inline">quantidadeSugerida = 0</span>).</p>
+          </article>
+        </div>
+
+        <div class="formula-box">
+          <h3>Fórmula da Sugestão de Compra (<span class="mono-inline">DIAS_COBERTURA_ALVO = 30</span>)</h3>
+          <div class="formula-code">
+            alvoMinimo &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= estoqueMinimo &gt; 0 ? Math.floor(estoqueMinimo * 1.20) + 1 : 0<br>
+            alvoCobertura &nbsp;&nbsp;&nbsp;&nbsp;= Math.ceil((vendas90Dias / 90) * 30)<br>
+            estoqueAlvo &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= Math.max(alvoMinimo, alvoCobertura)<br>
+            quantidadeSugerida = (CRITICO || ATENCAO) ? Math.max(0, Math.ceil(estoqueAlvo - estoqueAtual)) : 0
+          </div>
+        </div>
+
+        <!-- Calculadora Interativa -->
+        <div class="calc-panel">
+          <div class="calc-header">
+            <h3>🧮 Testar Regra em um Produto</h3>
+            <span style="font-size: 12px; color: var(--text-muted);">Altere os valores abaixo para recalcular instantaneamente</span>
+          </div>
+
+          <div class="calc-inputs">
+            <div class="field-group">
+              <label for="calc-estoque">Estoque Atual (un)</label>
+              <input id="calc-estoque" type="number" min="0" step="1" value="18">
+            </div>
+            <div class="field-group">
+              <label for="calc-minimo">Estoque Mínimo (un)</label>
+              <input id="calc-minimo" type="number" min="0" step="1" value="20">
+            </div>
+            <div class="field-group">
+              <label for="calc-vendas">Vendas 90 dias (un)</label>
+              <input id="calc-vendas" type="number" min="0" step="1" value="150">
+            </div>
+            <div class="field-group">
+              <label for="calc-custo">Custo Unitário (R$)</label>
+              <input id="calc-custo" type="number" min="0" step="0.01" value="45.50">
+            </div>
+          </div>
+
+          <div class="calc-results" id="calc-results"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. RESULTADOS ESPERADOS (ABAS INTERATIVAS) -->
+    <section class="section-card">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>Resultados Esperados</h2>
+          <p>Pré-visualizações sincronizadas com o cenário selecionado no simulador e dicionário de dados do Data Lab.</p>
+        </div>
+      </div>
+
+      <div class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="tab-email">
+          Preview do E-mail HTML
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-cards">
+          Cards no Waipe Canvas
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-mapping">
+          Mapeamento de Colunas (Data Lab)
+        </button>
+      </div>
+
+      <!-- Aba 1: Preview do E-mail HTML -->
+      <div id="tab-email" class="tab-panel active" role="tabpanel">
+        <div class="email-bar">
+          <div style="font-size: 13px;">
+            <strong>Para:</strong> <span class="mono-inline">lucassantos.londrisoft@gmail.com</span> &nbsp;|&nbsp;
+            <strong>CC/BCC:</strong> <span class="mono-inline">flowwaipe@gmail.com</span><br>
+            <span style="color: var(--text-muted); font-size: 12px;">Assunto: <strong id="email-subject-text"></strong></span>
+          </div>
+          <div class="viewport-toggle" role="group" aria-label="Alternar largura do e-mail">
+            <button type="button" id="vp-desktop" class="vp-btn active">Desktop (650px)</button>
+            <button type="button" id="vp-mobile" class="vp-btn">Mobile (375px)</button>
+          </div>
+        </div>
+
+        <div class="email-frame-outer">
+          <div id="email-frame-inner" class="email-frame-inner">
+            <!-- HTML fiel do nó Montar relatório HTML -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Aba 2: Cards no Waipe Canvas -->
+      <div id="tab-cards" class="tab-panel" role="tabpanel">
+        <div id="cards-container"></div>
+      </div>
+
+      <!-- Aba 3: Mapeamento de Colunas (Data Lab) -->
+      <div id="tab-mapping" class="tab-panel" role="tabpanel">
+        <div class="search-bar">
+          <input id="mapping-search" type="search" class="text-input search-input" placeholder="Buscar campo ou sinônimo (ex: sku, saldoAtual, custoMedio)...">
+          <span id="mapping-count" style="font-size: 12px; color: var(--text-muted); font-weight: 600;">7 campos de entrada</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>Campo de Entrada</th>
+                <th>Sinônimos Aceitos (Leitura Tolerante)</th>
+                <th>Tratamento Aplicado</th>
+              </tr>
+            </thead>
+            <tbody id="mapping-tbody"></tbody>
+          </table>
+        </div>
+
+        <h3 style="font-size: 15px; color: var(--navy); margin-bottom: 10px;">Principais Campos Calculados na Saída (<span class="mono-inline">code_analise_1</span>)</h3>
+        <div class="output-fields-grid" id="output-fields-grid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. METADADOS TÉCNICOS DOS 7 NÓS (FIÉIS AO JSON DO FLUXO)
+    // =========================================================================
+    const NODES_INFO = {
+      trigger_schedule_1: {
+        name: 'Agendamento diário',
+        type: 'trigger_schedule',
+        id: 'trigger_schedule_1',
+        mode: 'Agendado (atualmente disabled: true no draft)',
+        desc: 'Dispara a rotina de análise de estoque e compras diariamente no fuso de Brasília. No JSON atual está marcado como desabilitado (disabled: true) por estar em rascunho.',
+        params: [
+          { k: 'scheduleType / interval', v: 'daily / 1' },
+          { k: 'hour : minute', v: '07:00 (timezone: America/Sao_Paulo)' },
+          { k: 'weekdays / cronExpression', v: '1,2,3,4,5 | 0 9 * * *' },
+          { k: 'disabled', v: 'true (observação: nó desabilitado no draft)' }
+        ],
+        notes: [
+          'Enquanto disabled: true, a execução automática não ocorre.',
+          'Ao ativar para produção, confirme o horário desejado (07:00 BRT).'
+        ]
+      },
+      '631893f7-0b61-431d-bf2c-1c5f229f253c': {
+        name: 'Waipe Data',
+        type: 'waipe_data',
+        id: '631893f7-0b61-431d-bf2c-1c5f229f253c',
+        mode: 'dataSource: data_lab',
+        desc: 'Consulta o relatório de estoque e vendas dos últimos 90 dias no Data Lab para a empresa configurada, retornando todos os SKUs cadastrados.',
+        params: [
+          { k: 'companyIds', v: '["32808710000139"] (fixed)' },
+          { k: 'dataLabReportId', v: 'cmwut8i45001wny2n0f54gizd' },
+          { k: 'messageMode', v: 'fixed (prompt completo de especialista em estoque)' }
+        ],
+        notes: [
+          'Entrega os registros dentro de um array aninhado (ex.: dados -> [ { dados: [N linhas], totalRegistros, erros } ]).',
+          'Não exclui produtos sem movimentação para permitir detectar giro lento.'
+        ]
+      },
+      code_analise_1: {
+        name: 'Analisar estoque',
+        type: 'code',
+        id: 'code_analise_1',
+        mode: 'all_items',
+        desc: 'Desempacota recursivamente (até 6 níveis) os registros do Data Lab, normaliza colunas, calcula giro/cobertura, classifica cada SKU e sugere a quantidade de compra.',
+        params: [
+          { k: 'MARGEM_ATENCAO', v: '0.20 (20% acima do estoque mínimo)' },
+          { k: 'DIAS_EXCESSO', v: '120 dias de cobertura' },
+          { k: 'DIAS_COBERTURA_ALVO', v: '30 dias de meta para reposição' }
+        ],
+        notes: [
+          'Ordena a saída do mais urgente ao menos urgente (CRITICO -> ATENCAO -> SAUDAVEL -> EXCESSO; menor cobertura primeiro).',
+          'Envia todos os SKUs classificados simultaneamente para o Ramo A (Filter) e o Ramo B (Relatório HTML).'
+        ]
+      },
+      filter_reposicao_1: {
+        name: 'Produtos para reposição',
+        type: 'filter',
+        id: 'filter_reposicao_1',
+        mode: 'combine: OR (caseInsensitive: true)',
+        desc: 'Filtra os itens recebidos de "Analisar estoque", deixando passar apenas produtos com classificação igual a CRITICO ou ATENCAO.',
+        params: [
+          { k: 'Condição 1', v: '{{ $json.classificacao }} == "CRITICO"' },
+          { k: 'Condição 2', v: '{{ $json.classificacao }} == "ATENCAO"' },
+          { k: 'continueIfEmpty', v: 'false (interrompe este ramo se 0 itens passarem)' }
+        ],
+        notes: [
+          'Se todo o estoque estiver saudável ou em excesso, nenhum card é criado no Waipe Canvas.',
+          'O Ramo B (e-mail gerencial) continua rodando normalmente em paralelo.'
+        ]
+      },
+      waipe_canvas_1: {
+        name: 'Criar card de compra',
+        type: 'waipe_canvas',
+        id: 'waipe_canvas_1',
+        mode: 'operation: create_card',
+        desc: 'Cria 1 card individual por produto urgente no board do Waipe Canvas, já com prioridade definida (highest para CRÍTICO, high para ATENÇÃO) e todos os indicadores.',
+        params: [
+          { k: 'boardId', v: '462e29b0-e2d5-4236-a6b2-c0f5c791d73f (fixed)' },
+          { k: 'title', v: '{{ $json.descricao }} ({{ $json.codigo }})' },
+          { k: 'priority', v: '{{ $json.prioridade }} (highest / high)' },
+          { k: 'continueOnError', v: 'false' }
+        ],
+        notes: [
+          'Cada produto aprovado pelo filtro gera seu próprio card de compra.',
+          'A descrição em Markdown lista código, estoque atual, mínimo, vendas 90d, média diária, cobertura, compra sugerida e status.'
+        ]
+      },
+      code_html_1: {
+        name: 'Montar relatório HTML',
+        type: 'code',
+        id: 'code_html_1',
+        mode: 'all_items',
+        desc: 'Consolida todos os SKUs em um único objeto com métricas gerenciais e monta o e-mail HTML responsivo "GESTÃO DE ESTOQUE — MONITOR DE GIRO DE ESTOQUE".',
+        params: [
+          { k: 'LIMITE_TABELA', v: '100 produtos na tabela (evita corte de ~100 KB no Gmail)' },
+          { k: 'Escape XSS', v: 'Função esc() protege textos dinâmicos no HTML' },
+          { k: 'Saída', v: 'html, dataAnalise, totais por status, coberturaMedia, unidadesSugeridas, valorEstimado' }
+        ],
+        notes: [
+          'Mesmo quando há mais de 100 itens para reposição, os KPIs e totais permanecem 100% completos.',
+          'Gera recomendação automática destacando valor estimado da reposição.'
+        ]
+      },
+      gmail_send_1: {
+        name: 'Enviar relatório',
+        type: 'gmail_send',
+        id: 'gmail_send_1',
+        mode: 'bodyType: html / bodyMode: expression',
+        desc: 'Dispara o relatório gerencial consolidado em HTML para a diretoria/equipe de compras via Gmail.',
+        params: [
+          { k: 'to', v: 'lucassantos.londrisoft@gmail.com (fixed)' },
+          { k: 'cc / bcc', v: 'flowwaipe@gmail.com / flowwaipe@gmail.com (fixed)' },
+          { k: 'subject', v: 'Relatório Automático de Estoque e Necessidade de Compras — {{ dataAnalise }}' },
+          { k: 'credentialId', v: 'CREDENTIAL_REDACTED (reconfigurar ao importar)' }
+        ],
+        notes: [
+          'Envia 1 único e-mail consolidado por execução, independentemente da quantidade de SKUs.',
+          'continueOnError: false — garante alerta caso haja falha no envio do relatório.'
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. MOTOR DE CÁLCULO IDÊNTICO AO NÓ code_analise_1
+    // =========================================================================
+    const MARGEM_ATENCAO = 0.20;
+    const DIAS_EXCESSO = 120;
+    const DIAS_COBERTURA_ALVO = 30;
+    const ORDEM = { CRITICO: 1, ATENCAO: 2, SAUDAVEL: 3, EXCESSO: 4 };
+    const DATA_HOJE = new Date().toISOString().slice(0, 10);
+
+    const r2 = (v) => (v === null ? null : Math.round(v * 100) / 100);
+    const fmt = (v) => (Number(v ?? 0) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+    const brl = (v) => (Number(v ?? 0) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function avaliarProduto(raw) {
+      const estoqueAtual = Number(raw.estoqueAtual) || 0;
+      const vendas90Dias = Number(raw.vendas90Dias) || 0;
+      const estoqueMinimo = Number(raw.estoqueMinimo) || 0;
+      const custoUnitario = Number(raw.custoUnitario) || 0;
+
+      const mediaDiaria = vendas90Dias / 90;
+      const mediaMensal = mediaDiaria * 30;
+      const coberturaDias = mediaDiaria > 0 ? estoqueAtual / mediaDiaria : null;
+      const limiteAtencao = estoqueMinimo * (1 + MARGEM_ATENCAO);
+
+      let classificacao;
+      if (estoqueAtual <= estoqueMinimo) classificacao = 'CRITICO';
+      else if (estoqueAtual <= limiteAtencao) classificacao = 'ATENCAO';
+      else if (vendas90Dias <= 0 || coberturaDias > DIAS_EXCESSO) classificacao = 'EXCESSO';
+      else classificacao = 'SAUDAVEL';
+
+      const alvoMinimo = estoqueMinimo > 0 ? Math.floor(limiteAtencao) + 1 : 0;
+      const alvoCobertura = Math.ceil(mediaDiaria * DIAS_COBERTURA_ALVO);
+      const estoqueAlvo = Math.max(alvoMinimo, alvoCobertura);
+      const quantidadeSugerida = (classificacao === 'CRITICO' || classificacao === 'ATENCAO')
+        ? Math.max(0, Math.ceil(estoqueAlvo - estoqueAtual))
+        : 0;
+
+      return {
+        ...raw,
+        estoqueAtual,
+        vendas90Dias,
+        estoqueMinimo,
+        custoUnitario,
+        mediaDiaria: r2(mediaDiaria),
+        mediaMensal: r2(mediaMensal),
+        coberturaDias: coberturaDias === null ? null : Math.round(coberturaDias),
+        percentualDoMinimo: estoqueMinimo > 0 ? Math.round((estoqueAtual / estoqueMinimo) * 100) : null,
+        estoqueAlvo,
+        quantidadeSugerida,
+        valorCompraEstimado: r2(quantidadeSugerida * custoUnitario),
+        classificacao,
+        giroLento: classificacao === 'EXCESSO' && vendas90Dias <= 0,
+        ordemClassificacao: ORDEM[classificacao],
+        prioridade: classificacao === 'CRITICO' ? 'highest' : classificacao === 'ATENCAO' ? 'high' : '',
+        dataAnalise: DATA_HOJE
+      };
+    }
+
+    // =========================================================================
+    // 3. CENÁRIOS DE SIMULAÇÃO
+    // =========================================================================
+    const SCENARIOS = {
+      mixed: [
+        { codigo: 'SKU-1042', descricao: 'Filtro de Óleo Sintético Premium', categoria: 'Lubrificantes', estoqueAtual: 8, estoqueMinimo: 20, vendas90Dias: 180, custoUnitario: 28.50 },
+        { codigo: 'SKU-2019', descricao: 'Pastilha de Freio Dianteira Cerâmica', categoria: 'Freios', estoqueAtual: 15, estoqueMinimo: 15, vendas90Dias: 120, custoUnitario: 94.00 },
+        { codigo: 'SKU-3088', descricao: 'Correia Dentada Reforçada 135D', categoria: 'Motor', estoqueAtual: 22, estoqueMinimo: 20, vendas90Dias: 135, custoUnitario: 62.00 },
+        { codigo: 'SKU-4105', descricao: 'Lâmpada LED H7 6000K Par', categoria: 'Iluminação', estoqueAtual: 35, estoqueMinimo: 30, vendas90Dias: 150, custoUnitario: 54.90 },
+        { codigo: 'SKU-5011', descricao: 'Amortecedor Traseiro Pressurizado', categoria: 'Suspensão', estoqueAtual: 45, estoqueMinimo: 20, vendas90Dias: 90, custoUnitario: 185.00 },
+        { codigo: 'SKU-6024', descricao: 'Vela de Ignição Iridium Jogo c/4', categoria: 'Ignição', estoqueAtual: 60, estoqueMinimo: 25, vendas90Dias: 110, custoUnitario: 112.00 },
+        { codigo: 'SKU-7090', descricao: 'Tapete Borracha Universal 4 Peças', categoria: 'Acessórios', estoqueAtual: 140, estoqueMinimo: 15, vendas90Dias: 60, custoUnitario: 42.00 },
+        { codigo: 'SKU-8033', descricao: 'Calota Aro 13 Modelo Clássico', categoria: 'Acessórios', estoqueAtual: 32, estoqueMinimo: 10, vendas90Dias: 0, custoUnitario: 19.90 }
+      ],
+      healthy: [
+        { codigo: 'SKU-5011', descricao: 'Amortecedor Traseiro Pressurizado', categoria: 'Suspensão', estoqueAtual: 45, estoqueMinimo: 20, vendas90Dias: 90, custoUnitario: 185.00 },
+        { codigo: 'SKU-6024', descricao: 'Vela de Ignição Iridium Jogo c/4', categoria: 'Ignição', estoqueAtual: 60, estoqueMinimo: 25, vendas90Dias: 110, custoUnitario: 112.00 },
+        { codigo: 'SKU-6110', descricao: 'Óleo 5W30 Sintético 1L', categoria: 'Lubrificantes', estoqueAtual: 120, estoqueMinimo: 40, vendas90Dias: 210, custoUnitario: 34.00 },
+        { codigo: 'SKU-6205', descricao: 'Fluido de Freio DOT 4 500ml', categoria: 'Freios', estoqueAtual: 55, estoqueMinimo: 20, vendas90Dias: 95, custoUnitario: 21.50 }
+      ]
+    };
+
+    let currentScenarioKey = 'mixed';
+    let isSimulating = false;
+
+    function getEvaluatedScenario(key) {
+      const list = (SCENARIOS[key] || SCENARIOS.mixed).map(avaliarProduto);
+      list.sort((a, b) =>
+        a.ordemClassificacao - b.ordemClassificacao ||
+        (a.coberturaDias ?? Infinity) - (b.coberturaDias ?? Infinity)
+      );
+      return list;
+    }
+
+    // =========================================================================
+    // 4. INSPETOR DO NÓ
+    // =========================================================================
+    function renderInspector(nodeId) {
+      const info = NODES_INFO[nodeId];
+      if (!info) return;
+
+      document.querySelectorAll('.flow-node').forEach((el) => {
+        el.classList.toggle('selected', el.dataset.node === nodeId);
+      });
+
+      document.getElementById('node-inspector').innerHTML = `
+        <div class="inspector-header">
+          <div class="inspector-kicker">Inspeção Técnica do Nó</div>
+          <h3 class="inspector-title">${info.name}</h3>
+          <div class="inspector-ids">
+            <span class="id-tag">Tipo: ${info.type}</span>
+            <span class="id-tag">ID: ${info.id}</span>
+            <span class="id-tag">${info.mode}</span>
+          </div>
+        </div>
+        <div class="inspector-block">
+          <h4>Papel na Arquitetura</h4>
+          <p>${info.desc}</p>
+        </div>
+        <div class="inspector-block">
+          <h4>Parâmetros Reais do JSON</h4>
+          <ul class="param-list">
+            ${info.params.map((p) => `<li class="param-item"><span class="param-key">${p.k}</span><span class="param-val">${p.v}</span></li>`).join('')}
+          </ul>
+        </div>
+        <div class="inspector-block">
+          <h4>Observações Operacionais</h4>
+          <ul class="rules-list">
+            ${info.notes.map((n) => `<li>${n}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. CALCULADORA INTERATIVA DE SKU
+    // =========================================================================
+    function updateCalculator() {
+      const p = avaliarProduto({
+        estoqueAtual: parseFloat(document.getElementById('calc-estoque').value) || 0,
+        estoqueMinimo: parseFloat(document.getElementById('calc-minimo').value) || 0,
+        vendas90Dias: parseFloat(document.getElementById('calc-vendas').value) || 0,
+        custoUnitario: parseFloat(document.getElementById('calc-custo').value) || 0
+      });
+
+      const geraCard = p.classificacao === 'CRITICO' || p.classificacao === 'ATENCAO';
+      const cardTexto = geraCard
+        ? `Sim (prioridade: ${p.prioridade})`
+        : 'Não (barrado no Filter)';
+
+      document.getElementById('calc-results').innerHTML = `
+        <div class="calc-stat">
+          <div class="calc-stat-label">Classificação</div>
+          <div class="calc-stat-val"><span class="status-badge st-${p.classificacao}">${p.classificacao}${p.giroLento ? ' • GIRO LENTO' : ''}</span></div>
+        </div>
+        <div class="calc-stat">
+          <div class="calc-stat-label">Média Diária</div>
+          <div class="calc-stat-val">${fmt(p.mediaDiaria)} un/dia</div>
+        </div>
+        <div class="calc-stat">
+          <div class="calc-stat-label">Cobertura em Dias</div>
+          <div class="calc-stat-val">${p.coberturaDias === null ? 'Sem vendas' : `${fmt(p.coberturaDias)} dias`}</div>
+        </div>
+        <div class="calc-stat">
+          <div class="calc-stat-label">Estoque Alvo</div>
+          <div class="calc-stat-val">${fmt(p.estoqueAlvo)} un</div>
+        </div>
+        <div class="calc-stat">
+          <div class="calc-stat-label">Compra Sugerida</div>
+          <div class="calc-stat-val" style="color: ${p.quantidadeSugerida > 0 ? 'var(--red)' : 'var(--green)'};">${fmt(p.quantidadeSugerida)} un</div>
+        </div>
+        <div class="calc-stat">
+          <div class="calc-stat-label">Valor Estimado</div>
+          <div class="calc-stat-val">${brl(p.valorCompraEstimado)}</div>
+        </div>
+        <div class="calc-stat">
+          <div class="calc-stat-label">Gera Card no Canvas?</div>
+          <div class="calc-stat-val" style="font-size: 13.5px; color: ${geraCard ? 'var(--navy)' : 'var(--text-muted)'};">${cardTexto}</div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. PREVIEW DO E-MAIL HTML (FIEL AO NÓ code_html_1)
+    // =========================================================================
+    function renderEmailPreview(produtos) {
+      const criticos = produtos.filter((p) => p.classificacao === 'CRITICO');
+      const atencao = produtos.filter((p) => p.classificacao === 'ATENCAO');
+      const saudaveis = produtos.filter((p) => p.classificacao === 'SAUDAVEL');
+      const excessos = produtos.filter((p) => p.classificacao === 'EXCESSO');
+      const semVendas = excessos.filter((p) => p.vendas90Dias <= 0);
+      const compras = [...criticos, ...atencao];
+      const unidadesSugeridas = compras.reduce((t, p) => t + p.quantidadeSugerida, 0);
+      const valorEstimado = compras.reduce((t, p) => t + p.valorCompraEstimado, 0);
+
+      const comCobertura = produtos.filter((p) => p.coberturaDias !== null);
+      const coberturaMedia = comCobertura.length
+        ? Math.round(comCobertura.reduce((t, p) => t + p.coberturaDias, 0) / comCobertura.length)
+        : null;
+
+      document.getElementById('email-subject-text').textContent =
+        `Relatório Automático de Estoque e Necessidade de Compras — ${DATA_HOJE}`;
+
+      const STATUS_MAP = {
+        CRITICO: { label: 'CRÍTICO', cor: '#dc2626' },
+        ATENCAO: { label: 'ATENÇÃO', cor: '#ca8a04' }
+      };
+
+      const linhasCompras = compras.length
+        ? compras.map((p) => {
+            const st = STATUS_MAP[p.classificacao];
+            return `
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:10px;">${p.descricao}<br><span style="color:#64748b;">Cód.: ${p.codigo}</span></td>
+                <td align="center" style="padding:10px;">${fmt(p.estoqueAtual)}</td>
+                <td align="center" style="padding:10px;">${fmt(p.estoqueMinimo)}</td>
+                <td align="center" style="padding:10px;">${p.coberturaDias === null ? 'Sem vendas' : `${fmt(p.coberturaDias)} dias`}</td>
+                <td align="center" style="padding:10px;font-weight:bold;">${fmt(p.quantidadeSugerida)}</td>
+                <td align="center" style="padding:10px;color:${st.cor};font-weight:bold;">${st.label}</td>
+              </tr>`;
+          }).join('')
+        : '<tr><td colspan="6" align="center" style="padding:20px;color:#64748b;">Nenhum produto abaixo ou próximo do estoque mínimo nesta análise.</td></tr>';
+
+      const textoValor = valorEstimado > 0 ? ` Valor estimado da reposição: ${brl(valorEstimado)}.` : '';
+      const recomendacao = compras.length
+        ? `Reponha primeiro ${criticos.length} produto(s) crítico(s), com estoque igual ou abaixo do mínimo, e depois ${atencao.length} produto(s) em atenção, até 20% acima do mínimo. Total sugerido: ${fmt(unidadesSugeridas)} unidade(s).${textoValor}`
+        : 'Estoque monitorado. Nenhum produto abaixo ou próximo do estoque mínimo nesta análise.';
+
+      document.getElementById('email-frame-inner').innerHTML = `
+        <div style="background:#f1f5f9;padding:18px 10px;font-family:Arial,sans-serif;color:#1e293b;">
+          <table width="100%" cellpadding="0" cellspacing="0" style="max-width:650px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;">
+            <tr>
+              <td style="background:#142d4e;padding:28px;color:#ffffff;">
+                <h2 style="margin:0;font-size:21px;">📦 GESTÃO DE ESTOQUE</h2>
+                <p style="margin:6px 0 0;color:#cbd5e1;font-size:12px;">MONITOR DE GIRO DE ESTOQUE</p>
+                <p style="margin:16px 0 0;color:#ffffff;font-size:13px;">Análise realizada em: ${DATA_HOJE}</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:22px 22px 8px;">
+                <h2 style="margin:0 0 6px;font-size:19px;">Resumo da análise</h2>
+                <p style="margin:0;color:#64748b;font-size:13px;">Classificação pelo estoque mínimo e pela cobertura de vendas dos últimos 90 dias.</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:12px 16px;">
+                <table width="100%" cellpadding="6" cellspacing="6">
+                  <tr>
+                    <td width="50%" style="background:#eff6ff;border-radius:8px;padding:14px;">
+                      <p style="margin:0;color:#64748b;font-size:12px;">SKUs monitorados</p>
+                      <h1 style="margin:6px 0 0;color:#1d4ed8;font-size:26px;">${fmt(produtos.length)}</h1>
+                    </td>
+                    <td width="50%" style="background:#fef2f2;border-radius:8px;padding:14px;">
+                      <p style="margin:0;color:#64748b;font-size:12px;">Em estado crítico</p>
+                      <h1 style="margin:6px 0 0;color:#dc2626;font-size:26px;">${fmt(criticos.length)}</h1>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td width="50%" style="background:#fefce8;border-radius:8px;padding:14px;">
+                      <p style="margin:0;color:#64748b;font-size:12px;">Em atenção</p>
+                      <h1 style="margin:6px 0 0;color:#ca8a04;font-size:26px;">${fmt(atencao.length)}</h1>
+                    </td>
+                    <td width="50%" style="background:#ecfdf5;border-radius:8px;padding:14px;">
+                      <p style="margin:0;color:#64748b;font-size:12px;">Cobertura média</p>
+                      <h1 style="margin:6px 0 0;color:#059669;font-size:26px;">${coberturaMedia === null ? '-' : `${fmt(coberturaMedia)} dias`}</h1>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:8px 22px 18px;">
+                <h3 style="font-size:16px;margin-bottom:8px;">📊 Resumo executivo</h3>
+                <p style="font-size:13.5px;color:#475569;margin:4px 0;">🔴 Crítico (estoque igual ou abaixo do mínimo): <strong>${fmt(criticos.length)}</strong></p>
+                <p style="font-size:13.5px;color:#475569;margin:4px 0;">🟡 Atenção (até 20% acima do mínimo): <strong>${fmt(atencao.length)}</strong></p>
+                <p style="font-size:13.5px;color:#475569;margin:4px 0;">🟢 Saudável: <strong>${fmt(saudaveis.length)}</strong></p>
+                <p style="font-size:13.5px;color:#475569;margin:4px 0;">🔵 Excesso ou giro lento: <strong>${fmt(excessos.length)}</strong>${semVendas.length ? ` (${fmt(semVendas.length)} sem vendas em 90 dias)` : ''}</p>
+                <p style="font-size:13.5px;color:#475569;margin:4px 0;">🛒 Unidades sugeridas para compra: <strong>${fmt(unidadesSugeridas)}</strong></p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:14px 22px;">
+                <h3 style="font-size:16px;margin-bottom:10px;">🛒 Relação de produtos para compra</h3>
+                <div style="overflow-x:auto;">
+                  <table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;font-size:12px;">
+                    <tr style="background:#142d4e;color:#ffffff;">
+                      <th align="left" style="padding:9px;">Produto</th>
+                      <th align="center" style="padding:9px;">Estoque</th>
+                      <th align="center" style="padding:9px;">Mínimo</th>
+                      <th align="center" style="padding:9px;">Cobertura</th>
+                      <th align="center" style="padding:9px;">Comprar</th>
+                      <th align="center" style="padding:9px;">Status</th>
+                    </tr>
+                    ${linhasCompras}
+                  </table>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:14px 22px;">
+                <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:14px;border-radius:5px;">
+                  <strong style="color:#1d4ed8;font-size:13.5px;">Recomendação do sistema</strong>
+                  <p style="margin:6px 0 0;font-size:13px;color:#475569;">${recomendacao}</p>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="background:#142d4e;padding:22px;text-align:center;color:#cbd5e1;">
+                <p style="margin:0;font-size:13px;font-weight:bold;color:#ffffff;">GESTÃO INTELIGENTE DE ESTOQUE</p>
+                <p style="font-size:11px;margin:8px 0 0;">Relatório gerado automaticamente pelo sistema.</p>
+                <p style="font-size:11px;margin:4px 0 0;">Este processo não realiza compras nem altera saldos de estoque.</p>
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. CARDS NO WAIPE CANVAS (FIEL AO NÓ waipe_canvas_1)
+    // =========================================================================
+    function buildCardMarkdown(p) {
+      return `**Produto:** ${p.descricao}\n\n- Código: ${p.codigo}\n- Estoque atual: ${p.estoqueAtual}\n- Estoque mínimo: ${p.estoqueMinimo}\n- Vendas 90 dias: ${p.vendas90Dias}\n- Média diária: ${p.mediaDiaria}\n- Cobertura (dias): ${p.coberturaDias ?? 'Sem vendas'}\n- Compra sugerida: ${p.quantidadeSugerida}\n- Status: ${p.classificacao}\n- Data da identificação: ${p.dataAnalise}`;
+    }
+
+    function copyTextToClipboard(text, btnEl) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        const original = btnEl.textContent;
+        btnEl.textContent = '✓ Markdown Copiado!';
+        setTimeout(() => { btnEl.textContent = original; }, 2000);
+      } catch (err) {
+        console.error('Falha ao copiar:', err);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderCanvasCards(produtos) {
+      const container = document.getElementById('cards-container');
+      const reposicao = produtos.filter((p) => p.classificacao === 'CRITICO' || p.classificacao === 'ATENCAO');
+
+      if (!reposicao.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3>✅ Nenhum Card Criado — Ramo A Interrompido pelo Filter</h3>
+            <p>
+              No cenário <strong>Estoque 100% Saudável</strong>, nenhum SKU atendeu às condições
+              <span class="mono-inline">classificacao == "CRITICO"</span> ou <span class="mono-inline">classificacao == "ATENCAO"</span>.
+              Como o nó <strong>Produtos para reposição</strong> está configurado com
+              <span class="mono-inline">continueIfEmpty: false</span>, a execução do Ramo A é encerrada aqui sem criar cards,
+              enquanto o Ramo B segue normalmente e envia o e-mail gerencial.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `<div class="cards-grid">${reposicao.map((p, idx) => `
+        <article class="canvas-card">
+          <div class="canvas-card-head">
+            <div>
+              <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: 4px;">Board: 462e29b0-e2d5-4236-a6b2-c0f5c791d73f</div>
+              <h3 class="canvas-card-title">${p.descricao} (${p.codigo})</h3>
+            </div>
+            <span class="prio-pill prio-${p.prioridade}">${p.prioridade}</span>
+          </div>
+          <div class="canvas-card-body">
+            <div><strong>Produto:</strong> ${p.descricao}</div>
+            <ul class="canvas-card-list">
+              <li>Código: <strong>${p.codigo}</strong></li>
+              <li>Status: <strong style="color: ${p.classificacao === 'CRITICO' ? 'var(--red)' : 'var(--amber)'};">${p.classificacao}</strong></li>
+              <li>Estoque atual: <strong>${fmt(p.estoqueAtual)}</strong></li>
+              <li>Estoque mínimo: <strong>${fmt(p.estoqueMinimo)}</strong></li>
+              <li>Vendas 90 dias: <strong>${fmt(p.vendas90Dias)}</strong></li>
+              <li>Média diária: <strong>${fmt(p.mediaDiaria)}</strong></li>
+              <li>Cobertura (dias): <strong>${p.coberturaDias ?? 'Sem vendas'}</strong></li>
+              <li>Compra sugerida: <strong style="color: var(--navy);">${fmt(p.quantidadeSugerida)} un</strong></li>
+            </ul>
+          </div>
+          <div class="canvas-card-foot">
+            <span style="font-size: 11.5px; color: var(--text-muted);">Identificação: ${p.dataAnalise}</span>
+            <button type="button" class="btn btn-secondary btn-sm copy-card-btn" data-idx="${idx}">Copiar Markdown</button>
+          </div>
+        </article>
+      `).join('')}</div>`;
+
+      container.querySelectorAll('.copy-card-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = reposicao[Number(btn.dataset.idx)];
+          copyTextToClipboard(buildCardMarkdown(item), btn);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 8. MAPEAMENTO DE COLUNAS (DATA LAB)
+    // =========================================================================
+    const INPUT_COLUMNS = [
+      { field: 'codigo', synonyms: ['codigo', 'codProduto', 'codigoProduto', 'sku', 'referencia', 'id'], rule: 'Convertido para string; compõe o título do card e a tabela do e-mail.' },
+      { field: 'descricao', synonyms: ['descricao', 'descricaoProduto', 'nome', 'nomeProduto', 'produto'], rule: 'Nome principal do produto exibido nos cards e no relatório HTML.' },
+      { field: 'categoria', synonyms: ['categoria', 'grupo', 'grupoProduto', 'familia'], rule: 'Padronizado como texto para agrupamento ou referência.' },
+      { field: 'estoqueAtual', synonyms: ['estoqueAtual', 'estoque', 'saldo', 'saldoAtual', 'saldoEstoque', 'estoqueDisponivel', 'qtdEstoque', 'quantidadeEstoque'], rule: 'Aceita formato numérico ou texto BR (1.234,56); base da classificação.' },
+      { field: 'vendas90Dias', synonyms: ['vendas90Dias', 'quantidadeVendida90Dias', 'qtdVendida90Dias', 'quantidadeVendida', 'qtdVendida', 'totalVendido', 'vendas', 'qtdVendas'], rule: 'Volume vendido nos últimos 90 dias; calcula média diária e cobertura.' },
+      { field: 'estoqueMinimo', synonyms: ['estoqueMinimo', 'minimo', 'qtdMinima'], rule: 'Se ausente, apenas estoque zerado vira CRÍTICO (log de aviso é emitido).' },
+      { field: 'custoUnitario', synonyms: ['custoUnitario', 'custo', 'precoCusto', 'custoMedio'], rule: 'Usado para estimar o valor financeiro da reposição sugerida.' }
+    ];
+
+    const OUTPUT_FIELDS = [
+      { name: 'mediaDiaria', desc: 'vendas90Dias / 90 (arredondado para 2 casas).' },
+      { name: 'mediaMensal', desc: 'mediaDiaria * 30 (projeção mensal de demanda).' },
+      { name: 'coberturaDias', desc: 'estoqueAtual / mediaDiaria (null se sem vendas).' },
+      { name: 'percentualDoMinimo', desc: 'Percentual do estoque atual frente ao estoque mínimo.' },
+      { name: 'estoqueAlvo', desc: 'Maior valor entre (mínimo + 20% + 1) e cobertura de 30 dias.' },
+      { name: 'quantidadeSugerida', desc: 'Unidades a comprar para itens CRÍTICO ou ATENÇÃO.' },
+      { name: 'valorCompraEstimado', desc: 'quantidadeSugerida * custoUnitario.' },
+      { name: 'classificacao', desc: 'CRITICO, ATENCAO, EXCESSO ou SAUDAVEL.' },
+      { name: 'giroLento', desc: 'true quando EXCESSO e vendas90Dias <= 0.' },
+      { name: 'prioridade', desc: 'highest (CRÍTICO), high (ATENÇÃO) ou vazio.' }
+    ];
+
+    function renderMapping(filter = '') {
+      const q = filter.trim().toLowerCase();
+      const list = INPUT_COLUMNS.filter((c) =>
+        !q || c.field.toLowerCase().includes(q) || c.rule.toLowerCase().includes(q) ||
+        c.synonyms.some((s) => s.toLowerCase().includes(q))
+      );
+      document.getElementById('mapping-count').textContent = `${list.length} de ${INPUT_COLUMNS.length} campos de entrada`;
+      document.getElementById('mapping-tbody').innerHTML = list.map((c) => `
+        <tr>
+          <td><strong style="font-family: var(--font-mono); color: var(--navy);">${c.field}</strong></td>
+          <td>${c.synonyms.map((s) => `<span class="synonym-pill">${s}</span>`).join('')}</td>
+          <td>${c.rule}</td>
+        </tr>
+      `).join('') || `<tr><td colspan="3" style="text-align:center; color:var(--text-muted);">Nenhum campo encontrado para "${filter}".</td></tr>`;
+    }
+
+    function renderOutputFields() {
+      document.getElementById('output-fields-grid').innerHTML = OUTPUT_FIELDS.map((f) => `
+        <div class="output-field-card">
+          <code>${f.name}</code>
+          <span style="color: var(--text-muted);">${f.desc}</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 9. SIMULADOR DE EXECUÇÃO (COM RAMOS A E B EM PARALELO)
+    // =========================================================================
+    const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+
+    function appendLog(nodeLabel, message, cls = '') {
+      const body = document.getElementById('console-body');
+      const now = new Date().toLocaleTimeString('pt-BR');
+      const div = document.createElement('div');
+      div.className = `log-line ${cls}`;
+      div.innerHTML = `<span class="log-time">[${now}]</span><span class="log-node">[${nodeLabel}]</span> ${message}`;
+      body.appendChild(div);
+      body.scrollTop = body.scrollHeight;
+    }
+
+    function setNodeState(id, state) {
+      const el = document.querySelector(`.flow-node[data-node="${id}"]`);
+      if (!el) return;
+      el.classList.remove('running', 'done', 'stopped');
+      if (state) el.classList.add(state);
+    }
+
+    async function runSimulation() {
+      if (isSimulating) return;
+      isSimulating = true;
+
+      const btn = document.getElementById('btn-simulate');
+      const statusEl = document.getElementById('console-status');
+      const body = document.getElementById('console-body');
+      currentScenarioKey = document.getElementById('scenario-select').value;
+      const produtos = getEvaluatedScenario(currentScenarioKey);
+      const reposicao = produtos.filter((p) => p.classificacao === 'CRITICO' || p.classificacao === 'ATENCAO');
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Executando...';
+      statusEl.textContent = 'Em execução';
+      body.innerHTML = '';
+      document.querySelectorAll('.flow-node').forEach((n) => n.classList.remove('running', 'done', 'stopped'));
+
+      // Passo 1: Agendamento diário
+      setNodeState('trigger_schedule_1', 'running');
+      renderInspector('trigger_schedule_1');
+      await wait(450);
+      appendLog('Agendamento diário', 'Execução iniciada (simulação manual — nó está disabled: true no draft).', 'log-warn');
+      setNodeState('trigger_schedule_1', 'done');
+
+      // Passo 2: Waipe Data
+      setNodeState('631893f7-0b61-431d-bf2c-1c5f229f253c', 'running');
+      renderInspector('631893f7-0b61-431d-bf2c-1c5f229f253c');
+      await wait(500);
+      appendLog('Waipe Data', `Relatório cmwut8i45001wny2n0f54gizd consultado (CNPJ 32808710000139). ${produtos.length} registros retornados.`, 'log-ok');
+      setNodeState('631893f7-0b61-431d-bf2c-1c5f229f253c', 'done');
+
+      // Passo 3: Analisar estoque
+      setNodeState('code_analise_1', 'running');
+      renderInspector('code_analise_1');
+      await wait(550);
+      appendLog('Analisar estoque', `Linhas de produto recebidas: ${produtos.length} (Data Lab informou ${produtos.length})`);
+      appendLog('Analisar estoque', `Classificação concluída: ${reposicao.length} para reposição. Disparando Ramos A e B em paralelo...`, 'log-ok');
+      setNodeState('code_analise_1', 'done');
+
+      // Passos 4 e 6 em PARALELO (Filter + Montar HTML)
+      setNodeState('filter_reposicao_1', 'running');
+      setNodeState('code_html_1', 'running');
+      await wait(600);
+
+      if (reposicao.length > 0) {
+        appendLog('Produtos para reposição', `${reposicao.length} SKU(s) aprovados (CRITICO/ATENCAO). Enviando para criação de cards.`, 'log-ok');
+        setNodeState('filter_reposicao_1', 'done');
+      } else {
+        appendLog('Produtos para reposição', '0 SKUs para reposição. Ramo A interrompido (continueIfEmpty: false).', 'log-warn');
+        setNodeState('filter_reposicao_1', 'stopped');
+        setNodeState('waipe_canvas_1', 'stopped');
+      }
+
+      appendLog('Montar relatório HTML', `HTML gerencial consolidado para ${produtos.length} SKU(s) (tabela limitada a 100 itens).`, 'log-ok');
+      setNodeState('code_html_1', 'done');
+
+      // Passos 5 e 7 em PARALELO (Canvas + Gmail)
+      if (reposicao.length > 0) setNodeState('waipe_canvas_1', 'running');
+      setNodeState('gmail_send_1', 'running');
+      await wait(600);
+
+      if (reposicao.length > 0) {
+        appendLog('Criar card de compra', `${reposicao.length} card(s) individual(is) criados no board 462e29b0-e2d5-4236-a6b2-c0f5c791d73f.`, 'log-ok');
+        setNodeState('waipe_canvas_1', 'done');
+      }
+
+      appendLog('Enviar relatório', 'E-mail gerencial enviado para lucassantos.londrisoft@gmail.com (CC/BCC: flowwaipe@gmail.com).', 'log-ok');
+      setNodeState('gmail_send_1', 'done');
+
+      // Sincroniza previews
+      renderEmailPreview(produtos);
+      renderCanvasCards(produtos);
+
+      statusEl.textContent = 'Concluído';
+      btn.disabled = false;
+      btn.innerHTML = '<span>▶ Simular Execução</span>';
+      isSimulating = false;
+    }
+
+    // =========================================================================
+    // 10. INICIALIZAÇÃO
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      const initialProducts = getEvaluatedScenario(currentScenarioKey);
+      renderInspector('trigger_schedule_1');
+      updateCalculator();
+      renderEmailPreview(initialProducts);
+      renderCanvasCards(initialProducts);
+      renderMapping();
+      renderOutputFields();
+
+      // Clique nos nós
+      document.querySelectorAll('.flow-node').forEach((nodeEl) => {
+        nodeEl.addEventListener('click', () => renderInspector(nodeEl.dataset.node));
+      });
+
+      // Simulador e seletor de cenário
+      document.getElementById('btn-simulate').addEventListener('click', runSimulation);
+      document.getElementById('scenario-select').addEventListener('change', (e) => {
+        currentScenarioKey = e.target.value;
+        const prods = getEvaluatedScenario(currentScenarioKey);
+        renderEmailPreview(prods);
+        renderCanvasCards(prods);
+      });
+
+      // Calculadora em tempo real
+      ['calc-estoque', 'calc-minimo', 'calc-vendas', 'calc-custo'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCalculator);
+      });
+
+      // Abas de Resultados Esperados
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+          document.getElementById(btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      // Alternador Desktop / Mobile no Preview do E-mail
+      const frame = document.getElementById('email-frame-inner');
+      const btnDesk = document.getElementById('vp-desktop');
+      const btnMob = document.getElementById('vp-mobile');
+      btnDesk.addEventListener('click', () => {
+        frame.classList.remove('mobile-mode');
+        btnDesk.classList.add('active');
+        btnMob.classList.remove('active');
+      });
+      btnMob.addEventListener('click', () => {
+        frame.classList.add('mobile-mode');
+        btnMob.classList.add('active');
+        btnDesk.classList.remove('active');
+      });
+
+      // Busca no Mapeamento de Colunas
+      document.getElementById('mapping-search').addEventListener('input', (e) => {
+        renderMapping(e.target.value);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Runbook de Suporte N1/N2 — Diagnóstico de Falhas nos Fluxos Waipe</title>
+  <style>
+    :root {
+      --navy: #1e3a5f;
+      --navy-dark: #142842;
+      --navy-light: #2b5080;
+      --navy-soft: #eaf1f8;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+
+      /* Severidades */
+      --critico: #dc2626;
+      --critico-soft: #fef2f2;
+      --critico-border: #fecaca;
+
+      --alerta: #b45309;
+      --alerta-soft: #fffbeb;
+      --alerta-border: #fde68a;
+
+      --esperado: #2563eb;
+      --esperado-soft: #eff6ff;
+      --esperado-border: #bfdbfe;
+
+      --sucesso: #15803d;
+      --sucesso-soft: #f0fdf4;
+      --sucesso-border: #bbf7d0;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrapper {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ================= CABEÇALHO ================= */
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 26px 30px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .hero-eyebrow {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #93c5fd;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+
+    .hero-sub {
+      font-size: 14px;
+      color: #dbeafe;
+      margin-top: 8px;
+      max-width: 820px;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(150px, 1fr));
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .kpi-box {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #bfdbfe;
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    /* ================= 4 PILARES DE DIAGNÓSTICO ================= */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--navy);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .pillar-num {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--navy-light);
+      letter-spacing: 0.5px;
+    }
+
+    .pillar-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .pillar-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ================= NAVEGAÇÃO PRINCIPAL (ABAS) ================= */
+    .main-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 12px 20px 0;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      padding: 11px 16px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      margin-bottom: -1px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--navy);
+      background: rgba(30, 58, 95, 0.04);
+    }
+
+    .nav-tab.active {
+      color: var(--navy);
+      background: var(--surface);
+      border-color: var(--border);
+      border-bottom-color: var(--surface);
+    }
+
+    .tab-panel {
+      display: none;
+      padding: 24px;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .panel-intro {
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .panel-intro h2 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .panel-intro p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ================= CONTROLES E INPUTS ================= */
+    .filters-bar {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-input, .select-input {
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-input:focus, .select-input:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.12);
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill-group-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .filter-pill {
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    .filter-pill.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    /* ================= BADGES E BOTÕES ================= */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-flow { background: var(--navy-soft); color: var(--navy); border: 1px solid #cbd5e1; }
+    .badge-stage { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .badge-critico { background: var(--critico-soft); color: var(--critico); border: 1px solid var(--critico-border); }
+    .badge-alerta { background: var(--alerta-soft); color: var(--alerta); border: 1px solid var(--alerta-border); }
+    .badge-esperado { background: var(--esperado-soft); color: var(--esperado); border: 1px solid var(--esperado-border); }
+    .badge-sucesso { background: var(--sucesso-soft); color: var(--sucesso); border: 1px solid var(--sucesso-border); }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--navy);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--navy-light);
+    }
+
+    .btn-copied {
+      background: var(--sucesso) !important;
+      color: #ffffff !important;
+    }
+
+    /* ================= ABA 1: CARDS DOS 10 CASOS ================= */
+    .cases-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .case-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .case-card.sev-critico { border-left-color: var(--critico); }
+    .case-card.sev-alerta { border-left-color: var(--alerta); }
+    .case-card.sev-esperado { border-left-color: var(--esperado); }
+
+    .case-summary {
+      list-style: none;
+      padding: 16px 20px;
+      cursor: pointer;
+      background: var(--surface-alt);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      user-select: none;
+    }
+
+    .case-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .case-head-left {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .case-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .case-id {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .case-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.35;
+    }
+
+    .case-chevron {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+
+    details[open] .case-chevron {
+      transform: rotate(180deg);
+    }
+
+    .case-body {
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+    }
+
+    .case-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .case-block h4 {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+
+    .case-block p {
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .case-steps {
+      padding-left: 20px;
+      font-size: 13.5px;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      word-break: break-word;
+      line-height: 1.5;
+    }
+
+    .case-footer {
+      grid-column: 1 / -1;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-strong);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .reply-preview {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      flex: 1;
+      min-width: 240px;
+    }
+
+    /* ================= ABA 2: TRIAGEM INTERATIVA (WIZARD) ================= */
+    .wizard-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 16px;
+    }
+
+    .wizard-step label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .wizard-step select {
+      width: 100%;
+    }
+
+    .triage-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .triage-diag {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .triage-reply {
+      background: var(--navy-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .reply-textarea-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 13px;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    /* ================= ABA 3: PROTOCOLO DE E-MAIL ================= */
+    .email-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .email-step-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--navy);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .email-step-card h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .email-step-card p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    table.data-table th {
+      background: var(--surface-alt);
+      color: var(--navy);
+      font-weight: 800;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .impact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .impact-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .impact-card h4 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .impact-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* ================= ABA 4: DECODIFICADOR DE LOGS ================= */
+    .log-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 4px 8px;
+      border-radius: 4px;
+      display: inline-block;
+      word-break: break-word;
+    }
+
+    /* ================= RESPONSIVIDADE ================= */
+    @media (max-width: 1024px) {
+      .pillars-grid { grid-template-columns: repeat(2, 1fr); }
+      .email-steps { grid-template-columns: repeat(2, 1fr); }
+      .case-body { grid-template-columns: 1fr; }
+      .triage-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .hero { padding: 20px; }
+      .kpi-strip { grid-template-columns: 1fr; }
+      .pillars-grid { grid-template-columns: 1fr; }
+      .email-steps { grid-template-columns: 1fr; }
+      .wizard-box { grid-template-columns: 1fr; }
+      .impact-grid { grid-template-columns: 1fr; }
+      .tab-panel { padding: 16px; }
+      .nav-tabs { padding: 10px 12px 0; }
+      .nav-tab { font-size: 12.5px; padding: 9px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-wrapper">
+
+    <!-- 1. CABEÇALHO PROFISSIONAL -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <p class="hero-eyebrow">Manual Operacional de Atendimento • Waipe Flow v2</p>
+          <h1 class="hero-title">Runbook de Suporte N1/N2 — Diagnóstico de Falhas nos Fluxos Waipe</h1>
+          <p class="hero-sub">
+            Guia completo para isolamento de falhas e validação de comportamento esperado nos fluxos
+            <strong>ANÁLISE DE COBRANÇA</strong> e <strong>ANÁLISE INTELIGENTE DE ESTOQUE E COMPRAS</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-box">
+          <div class="kpi-label">Total de Cenários Mapeados</div>
+          <div class="kpi-value">10 Casos</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Fluxos Cobertos</div>
+          <div class="kpi-value">2 Fluxos</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Níveis de Atendimento</div>
+          <div class="kpi-value">N1 e N2</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4 PILARES DE DIAGNÓSTICO (SEMPRE VISÍVEIS COM DESTAQUE IGUAL) -->
+    <section class="pillars-grid" aria-label="4 Pilares de Diagnóstico">
+      <article class="pillar-card">
+        <span class="pillar-num">Pilar 1</span>
+        <h2 class="pillar-title">Gatilho (Trigger)</h2>
+        <p class="pillar-desc">Manual vs. Agendado (<span class="mono">disabled: true</span>, status draft e fuso horário).</p>
+      </article>
+      <article class="pillar-card">
+        <span class="pillar-num">Pilar 2</span>
+        <h2 class="pillar-title">Origem Data Lab</h2>
+        <p class="pillar-desc">Conector, <span class="mono">companyIds</span>, relatório vazio, divergência e erros por empresa.</p>
+      </article>
+      <article class="pillar-card">
+        <span class="pillar-num">Pilar 3</span>
+        <h2 class="pillar-title">Processamento &amp; Regras</h2>
+        <p class="pillar-desc">Mapeamento de <span class="mono">COLUNAS</span>, falta de estoque mínimo e filtros (<span class="mono">continueIfEmpty</span>).</p>
+      </article>
+      <article class="pillar-card">
+        <span class="pillar-num">Pilar 4</span>
+        <h2 class="pillar-title">Destinos (Gmail &amp; Canvas)</h2>
+        <p class="pillar-desc">Token OAuth Google, cota gratuita vs. paga, <span class="mono">boardId</span> e limites de corte.</p>
+      </article>
+    </section>
+
+    <!-- SHELL PRINCIPAL COM 4 ABAS -->
+    <section class="main-shell">
+      <nav class="nav-tabs" role="tablist" aria-label="Navegação do Runbook">
+        <button type="button" class="nav-tab active" role="tab" aria-selected="true" data-tab="tab-cases">
+          Todos os Casos de Falha (10)
+        </button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="tab-triage">
+          Triagem Interativa (Passo a Passo)
+        </button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="tab-email">
+          Protocolo de E-mail (Gmail vs Pago)
+        </button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="tab-logs">
+          Decodificador de Logs
+        </button>
+      </nav>
+
+      <!-- =================================================================== -->
+      <!-- ABA 1: TODOS OS CASOS DE FALHA                                      -->
+      <!-- =================================================================== -->
+      <div id="tab-cases" class="tab-panel active" role="tabpanel">
+        <div class="panel-intro">
+          <div>
+            <h2>Catálogo Completo de Falhas e Comportamentos Esperados</h2>
+            <p>Filtre por fluxo, etapa do pipeline ou pesquise por sintoma, nó ou mensagem de log.</p>
+          </div>
+          <span id="cases-counter" class="badge badge-flow">10 de 10 casos exibidos</span>
+        </div>
+
+        <div class="filters-bar">
+          <div class="filters-row">
+            <input id="case-search" type="search" class="search-input" placeholder="Pesquisar sintoma, nó, campo ou erro (ex: disabled, Data Lab, COLUNAS, boardId, Gmail)...">
+          </div>
+
+          <div class="filters-row">
+            <div class="pill-group" id="flow-filter-group" role="group" aria-label="Filtrar por fluxo">
+              <span class="pill-group-label">Fluxo:</span>
+              <button type="button" class="filter-pill active" data-flow="Todos">Todos</button>
+              <button type="button" class="filter-pill" data-flow="Análise de Cobrança">Análise de Cobrança</button>
+              <button type="button" class="filter-pill" data-flow="Estoque e Compras">Estoque e Compras</button>
+            </div>
+          </div>
+
+          <div class="filters-row">
+            <div class="pill-group" id="stage-filter-group" role="group" aria-label="Filtrar por etapa">
+              <span class="pill-group-label">Etapa:</span>
+              <button type="button" class="filter-pill active" data-stage="Todas">Todas</button>
+              <button type="button" class="filter-pill" data-stage="Gatilho">Gatilho</button>
+              <button type="button" class="filter-pill" data-stage="Data Lab">Data Lab</button>
+              <button type="button" class="filter-pill" data-stage="Processamento">Processamento</button>
+              <button type="button" class="filter-pill" data-stage="Filtros/Regras">Filtros/Regras</button>
+              <button type="button" class="filter-pill" data-stage="E-mail/Gmail">E-mail/Gmail</button>
+              <button type="button" class="filter-pill" data-stage="Waipe Canvas">Waipe Canvas</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="cases-list" class="cases-grid"></div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- ABA 2: TRIAGEM INTERATIVA (WIZARD 2 PASSOS)                         -->
+      <!-- =================================================================== -->
+      <div id="tab-triage" class="tab-panel" role="tabpanel">
+        <div class="panel-intro">
+          <div>
+            <h2>Triagem Interativa (Passo a Passo)</h2>
+            <p>Escolha o fluxo e o sintoma relatado pelo cliente para obter o diagnóstico imediato e a resposta pronta.</p>
+          </div>
+        </div>
+
+        <div class="wizard-box">
+          <div class="wizard-step">
+            <label for="wiz-flow">Passo 1 — Escolha o Fluxo</label>
+            <select id="wiz-flow" class="select-input">
+              <option value="Análise de Cobrança">ANÁLISE DE COBRANÇA</option>
+              <option value="Estoque e Compras">ANÁLISE INTELIGENTE DE ESTOQUE E COMPRAS</option>
+            </select>
+          </div>
+
+          <div class="wizard-step">
+            <label for="wiz-case">Passo 2 — Escolha a Etapa / Sintoma Relatado</label>
+            <select id="wiz-case" class="select-input"></select>
+          </div>
+        </div>
+
+        <div id="wiz-output" class="triage-grid" aria-live="polite"></div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- ABA 3: PROTOCOLO DE E-MAIL (GMAIL VS PAGO)                          -->
+      <!-- =================================================================== -->
+      <div id="tab-email" class="tab-panel" role="tabpanel">
+        <div class="panel-intro">
+          <div>
+            <h2>Protocolo de E-mail: Reconexão Google &amp; Comparativo de Contas</h2>
+            <p>Procedimento padrão para queda de credencial OAuth e orientação preventiva para evitar bloqueios de envio.</p>
+          </div>
+        </div>
+
+        <div class="email-steps">
+          <article class="email-step-card">
+            <span class="step-circle">1</span>
+            <h3>Verificar Credencial</h3>
+            <p>Abra o nó de envio (<span class="mono">gmail_send_1</span>) e confirme se a credencial Google está ativa. Quedas por expiração de token ou política do Google são comuns.</p>
+          </article>
+          <article class="email-step-card">
+            <span class="step-circle">2</span>
+            <h3>Reconectar Google</h3>
+            <p>Refaça o login OAuth na credencial do Gmail, concedendo novamente as permissões de envio para a conta desejada.</p>
+          </article>
+          <article class="email-step-card">
+            <span class="step-circle">3</span>
+            <h3>Salvar o Fluxo</h3>
+            <p>Confirme que a credencial reconectada está selecionada no nó e salve as alterações no canvas do Waipe.</p>
+          </article>
+          <article class="email-step-card">
+            <span class="step-circle">4</span>
+            <h3>Executar Manualmente</h3>
+            <p>Rode uma execução manual imediata para validar o disparo e conferir no log/card se todos os e-mails foram entregues.</p>
+          </article>
+        </div>
+
+        <h3 style="font-size: 15px; font-weight: 800; color: var(--navy); margin-bottom: 12px;">
+          Comparativo de Provedores de Envio
+        </h3>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tipo de Conta</th>
+                <th>Recomendação</th>
+                <th>Limites &amp; Estabilidade</th>
+                <th>Impacto nos Fluxos Waipe</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Gmail Gratuito</strong><br><span class="mono">@gmail.com</span></td>
+                <td><span class="badge badge-critico">Apenas Testes</span></td>
+                <td>Cota diária restrita, bloqueios anti-spam rápidos em disparos sequenciais e revogação frequente de token OAuth.</td>
+                <td><strong>Alto risco em Cobrança</strong> (dispara 1 e-mail por título em aberto). Pode travar no meio da fila.</td>
+              </tr>
+              <tr>
+                <td><strong>Google Workspace</strong><br><span class="mono">Conta Paga</span></td>
+                <td><span class="badge badge-sucesso">Recomendado</span></td>
+                <td>Limites diários ampliados, autenticação OAuth mais estável e melhor reputação com domínio corporativo.</td>
+                <td>Atende muito bem <strong>Estoque e Compras</strong> (1 e-mail/dia) e volumes moderados de <strong>Cobrança</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong>Provedor / SMTP Próprio</strong><br><span class="mono">SES, SendGrid, Brevo</span></td>
+                <td><span class="badge badge-esperado">Ideal p/ Alto Volume</span></td>
+                <td>Projetado para automação transacional, alta entregabilidade (SPF/DKIM/DMARC) e sem dependência de token pessoal Google.</td>
+                <td>Melhor opção para réguas grandes de <strong>Análise de Cobrança</strong> com dezenas ou centenas de clientes por execução.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="impact-grid">
+          <article class="impact-card">
+            <h4>Impacto no Fluxo: Análise de Cobrança</h4>
+            <p>
+              Dispara <strong>1 e-mail por conta em aberto</strong> e usa <span class="mono">continueOnError: true</span>.
+              Quando a conta gratuita bate o limite, o fluxo não trava, mas os envios bloqueados aparecem com <strong>❌</strong>
+              e elevam o card do Waipe Canvas para prioridade <strong>HIGH</strong>.
+            </p>
+          </article>
+          <article class="impact-card">
+            <h4>Impacto no Fluxo: Estoque e Compras</h4>
+            <p>
+              Dispara apenas <strong>1 e-mail consolidado por execução</strong> com <span class="mono">continueOnError: false</span>.
+              Raramente bate limite de volume, mas se o token do Google expirar, o envio falha completamente até reconectar e rodar manual.
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- ABA 4: DECODIFICADOR DE LOGS                                        -->
+      <!-- =================================================================== -->
+      <div id="tab-logs" class="tab-panel" role="tabpanel">
+        <div class="panel-intro">
+          <div>
+            <h2>Decodificador de Logs dos Nós de Código</h2>
+            <p>Pesquise a mensagem exata que apareceu no console do Waipe para saber o significado e a ação imediata.</p>
+          </div>
+          <span id="logs-counter" class="badge badge-flow">8 mensagens mapeadas</span>
+        </div>
+
+        <div class="filters-bar" style="padding: 12px 16px;">
+          <input id="log-search" type="search" class="search-input" placeholder="Cole ou digite parte da mensagem de log (ex: Contas recebidas, estoque minimo, Sem retorno)...">
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mensagem Exata no Log</th>
+                <th>Fluxo / Nó</th>
+                <th>Significado</th>
+                <th>Ação do Suporte</th>
+              </tr>
+            </thead>
+            <tbody id="logs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. BASE DOS 10 CENÁRIOS COMPLETOS
+    // =========================================================================
+    const CASES = [
+      {
+        id: 'CASO 1',
+        flow: 'Estoque e Compras',
+        stage: 'Gatilho',
+        severity: 'Alerta',
+        sevClass: 'alerta',
+        node: 'Agendamento diário (trigger_schedule_1)',
+        title: 'O fluxo não rodou sozinho no horário agendado (07:00)',
+        sintoma: 'O cliente relata que o relatório diário de estoque não chegou pela manhã, embora ao rodar manualmente funcione.',
+        causa: 'O nó trigger_schedule_1 ("Agendamento diário") está desativado (disabled: true) no JSON ou o fluxo ainda está salvo em status "draft" (rascunho).',
+        steps: [
+          'Abra o nó "Agendamento diário" (trigger_schedule_1) no editor do fluxo.',
+          'Ative o gatilho (altere disabled para false).',
+          'Confirme o horário (07:00) e o fuso horário (America/Sao_Paulo).',
+          'Salve e publique o fluxo (tirando do status draft) e faça uma execução manual para validar.'
+        ],
+        log: 'Configuração do nó trigger_schedule_1: "disabled": true | status do flow: "draft" | timezone: "America/Sao_Paulo".',
+        reply: 'Olá! Identificamos que o fluxo de Análise de Estoque não executou automaticamente às 07:00 porque o nó de agendamento diário estava desativado (em modo rascunho).\n\nJá ativamos o agendamento no horário de Brasília (07:00), publicamos o fluxo e executamos uma rodada manual para entregar o relatório de hoje.'
+      },
+      {
+        id: 'CASO 2',
+        flow: 'Análise de Cobrança',
+        stage: 'Gatilho',
+        severity: 'Comportamento Esperado',
+        sevClass: 'esperado',
+        node: 'Manual (trigger_manual)',
+        title: 'Cliente acha que a cobrança deveria disparar automaticamente',
+        sintoma: 'O cliente questiona por que os e-mails de cobrança não foram enviados sozinhos em um dia/horário específico.',
+        causa: 'O fluxo "ANÁLISE DE COBRANÇA" está configurado com trigger_manual (execução sob demanda), e não com agendamento automático.',
+        steps: [
+          'Confirme no cabeçalho do fluxo que o gatilho atual é "Manual" (trigger_manual).',
+          'Oriente o cliente que este fluxo foi desenhado para ser disparado sob demanda pelo operador.',
+          'Caso o cliente deseje automação periódica, alinhe a frequência desejada para substituir o gatilho por trigger_schedule.'
+        ],
+        log: 'Configuração do fluxo: triggerType: "manual" | nó inicial: "Manual" (trigger_manual).',
+        reply: 'Olá! Verificamos o fluxo de Análise de Cobrança e ele está configurado atualmente para disparo manual (sob demanda), por isso não executa automaticamente em horários fixos.\n\nPara rodar agora, basta iniciar a execução manual. Se desejar torná-lo automático em dias e horários específicos, nos informe a frequência ideal para configurarmos o agendamento.'
+      },
+      {
+        id: 'CASO 3',
+        flow: 'Ambos os Fluxos',
+        stage: 'Data Lab',
+        severity: 'Crítico',
+        sevClass: 'critico',
+        node: 'Consultar Data Lab / Waipe Data (waipe_data)',
+        title: 'Relatório retornou vazio (0 contas ou 0 produtos)',
+        sintoma: 'O fluxo executa sem travar, mas não envia cobranças ou gera relatório de estoque zerado (0 registros).',
+        causa: 'Credencial/conector do Data Lab desconectado (comum após importação), dataLabReportId incorreto ou companyIds (ex.: 32808710000139) sem dados ou sem permissão.',
+        steps: [
+          'Abra o nó do Data Lab e verifique se a credencial/conector está ativa.',
+          'Confirme o CNPJ em companyIds (32808710000139) e o ID do relatório (dataLabReportId).',
+          'Teste o relatório diretamente no Data Lab para confirmar se existem registros retornados.',
+          'Após validar ou reconectar, faça uma execução manual no fluxo.'
+        ],
+        log: 'code_separar_1: "Data Lab não retornou contas. Confira o relatório e as empresas selecionadas." | code_analise_1: "Waipe Data não retornou linhas."',
+        reply: 'Olá! Verificamos os logs da execução e identificamos que a consulta ao Data Lab retornou 0 registros.\n\nEstamos validando a conexão do conector Data Lab e os filtros do relatório para a empresa configurada. Assim que confirmado, faremos uma nova execução manual.'
+      },
+      {
+        id: 'CASO 4',
+        flow: 'Ambos os Fluxos',
+        stage: 'Data Lab',
+        severity: 'Alerta',
+        sevClass: 'alerta',
+        node: 'Separar contas em aberto / Analisar estoque',
+        title: 'Quantidade processada diferente do total informado ou erro em empresa',
+        sintoma: 'O cliente nota que faltaram algumas contas ou produtos no resultado final em comparação ao ERP.',
+        causa: 'Divergência entre o metadado totalRegistros informado pelo Data Lab e as linhas efetivamente desempacotadas, ou falha parcial em alguma empresa/filial (empresasComErro > 0).',
+        steps: [
+          'Abra o console de logs do nó de código ("Separar contas em aberto" ou "Analisar estoque").',
+          'Leia as linhas "Avisos do Data Lab" e "ATENÇÃO: a quantidade recebida é diferente do total informado".',
+          'Identifique qual empresa/filial apresentou erro na consulta do Data Lab e reexecute após normalizar.'
+        ],
+        log: '"ATENÇÃO: a quantidade recebida é diferente do total informado pelo Data Lab." | "Avisos do Data Lab: ..." | "X empresa(s) com erro na consulta"',
+        reply: 'Olá! Ao conferir os logs do processamento, identificamos uma divergência entre o total informado pelo Data Lab e os registros recebidos (ou erro temporário na consulta de uma das empresas).\n\nEstamos checando o aviso retornado pelo Data Lab para reexecutar a consulta de forma completa.'
+      },
+      {
+        id: 'CASO 5',
+        flow: 'Ambos os Fluxos',
+        stage: 'Processamento',
+        severity: 'Crítico',
+        sevClass: 'critico',
+        node: 'Separar contas em aberto / Analisar estoque (code)',
+        title: 'Valores zerados, datas vazias ou classificação errada (colunas alteradas)',
+        sintoma: 'Os e-mails ou cards saem com R$ 0,00, vencimento em branco ou produtos classificados incorretamente.',
+        causa: 'O relatório no Data Lab teve nomes de colunas alterados para nomes fora do dicionário COLUNAS previsto nos nós de código.',
+        steps: [
+          'Abra o log do nó de código e localize a linha "Colunas recebidas do Data Lab: ...".',
+          'Compare os nomes recebidos com o objeto COLUNAS do script (ex.: valor, dataVencimento, estoqueAtual, vendas90Dias).',
+          'Corrija o nome da coluna no relatório do Data Lab ou adicione o novo sinônimo na lista COLUNAS do nó Code.'
+        ],
+        log: '"Colunas recebidas do Data Lab: ..." | "X produto(s) sem coluna de estoque ou de vendas reconhecida. Ajuste a lista COLUNAS."',
+        reply: 'Olá! Identificamos que algumas colunas do relatório no Data Lab vieram com nomes diferentes do padrão esperado pelo fluxo, o que impediu a leitura correta dos valores/datas.\n\nJá mapeamos as colunas recebidas no log e vamos ajustar o alinhamento entre o relatório e o fluxo para normalizar o processamento.'
+      },
+      {
+        id: 'CASO 6',
+        flow: 'Estoque e Compras',
+        stage: 'Processamento',
+        severity: 'Alerta',
+        sevClass: 'alerta',
+        node: 'Analisar estoque (code_analise_1)',
+        title: 'Produtos sem estoque mínimo não viram CRÍTICO (só quando zera)',
+        sintoma: 'O cliente reclama que um produto com poucas unidades (ex.: 2 un) não entrou como CRÍTICO nem gerou card de compra.',
+        causa: 'O campo estoqueMinimo está vazio/ausente no cadastro do ERP (camposAusentes inclui "estoqueMinimo"). Sem mínimo definido, o script assume 0 e o SKU só vira CRÍTICO quando o saldo zera.',
+        steps: [
+          'Verifique no log de "Analisar estoque" a contagem de produtos sem estoque mínimo.',
+          'Confirme no ERP se o SKU reclamado possui o campo Estoque Mínimo preenchido.',
+          'Oriente o cliente a cadastrar o Estoque Mínimo dos produtos no ERP para que a regra (CRÍTICO <= mínimo e ATENÇÃO <= mínimo + 20%) atue corretamente.'
+        ],
+        log: '"X produto(s) sem estoque mínimo no relatório: para eles só estoque zerado vira CRITICO."',
+        reply: 'Olá! Verificamos o produto citado e identificamos que ele veio sem o campo de Estoque Mínimo preenchido no relatório do ERP.\n\nPela regra do fluxo, produtos sem estoque mínimo cadastrado só entram em estado CRÍTICO quando o saldo chega a zero. Assim que o estoque mínimo for preenchido no cadastro do ERP, ele passará a ser monitorado normalmente.'
+      },
+      {
+        id: 'CASO 7',
+        flow: 'Estoque e Compras',
+        stage: 'Filtros/Regras',
+        severity: 'Comportamento Esperado',
+        sevClass: 'esperado',
+        node: 'Produtos para reposição (filter_reposicao_1)',
+        title: 'O e-mail chegou, mas nenhum card de compra foi criado no Waipe Canvas',
+        sintoma: 'O cliente recebeu o relatório gerencial por e-mail, mas estranha que nenhum card foi aberto no board de compras.',
+        causa: 'Não é bug! O nó "Produtos para reposição" (filter_reposicao_1) filtra apenas itens CRITICO ou ATENCAO e possui continueIfEmpty: false. Se não houver itens nessas faixas, o ramo de cards encerra propositalmente.',
+        steps: [
+          'Confira no e-mail gerencial enviado se os contadores de "Em estado crítico" e "Em atenção" estão ambos em 0.',
+          'Confirme no histórico de execução que o Ramo A parou no nó Filter (comportamento esperado).',
+          'Tranquilize o cliente explicando que o estoque está saudável e que cards só são abertos quando há necessidade real de reposição.'
+        ],
+        log: 'filter_reposicao_1: 0 itens aprovados (classificacao == CRITICO || ATENCAO) | continueIfEmpty: false.',
+        reply: 'Olá! Analisamos a execução e confirmamos que o fluxo funcionou perfeitamente. Os cards no Waipe Canvas são abertos apenas quando existem produtos em estado CRÍTICO ou ATENÇÃO.\n\nComo nesta análise todos os SKUs estavam saudáveis ou em excesso (0 críticos e 0 em atenção), nenhum card de compra precisou ser criado, enquanto o relatório gerencial foi enviado normalmente por e-mail.'
+      },
+      {
+        id: 'CASO 8',
+        flow: 'Ambos os Fluxos',
+        stage: 'E-mail/Gmail',
+        severity: 'Crítico',
+        sevClass: 'critico',
+        node: 'Enviar e-mail de cobrança / Enviar relatório (gmail_send_1)',
+        title: 'Falha no envio de e-mail por credencial expirada (bloqueio/token Google)',
+        sintoma: 'Os e-mails param de ser entregues repentinamente e o nó do Gmail retorna erro de autenticação/OAuth.',
+        causa: 'É comum a conexão OAuth do Google parar por expiração de token, mudança de senha/2FA, revogação de segurança ou limitação da própria Google.',
+        steps: [
+          'Abra o nó de envio do Gmail (gmail_send_1) e verifique o status da credencial.',
+          'Reconecte a conta Google realizando o login OAuth novamente.',
+          'Salve o fluxo para persistir a credencial ativa.',
+          'Execute o fluxo manualmente para validar que o disparo voltou a funcionar.'
+        ],
+        log: 'Erro de autenticação / invalid_grant / token expired no nó gmail_send_1 (ou CREDENTIAL_REDACTED após importação).',
+        reply: 'Olá! Identificamos que o envio de e-mails foi interrompido porque a credencial de autenticação do Google expirou (algo comum por políticas de segurança da própria Google).\n\nJá reconectamos a conta, salvamos o fluxo e rodamos uma execução manual para normalizar os envios.'
+      },
+      {
+        id: 'CASO 9',
+        flow: 'Análise de Cobrança',
+        stage: 'E-mail/Gmail',
+        severity: 'Crítico',
+        sevClass: 'critico',
+        node: 'Enviar e-mail de cobrança (gmail_send_1) → Montar resumo (code_resumo_1)',
+        title: 'Envios parando no meio ou bloqueio por limite de envio (conta gratuita) / Falha silenciosa no Card',
+        sintoma: 'Apenas parte dos clientes recebe a cobrança e o card do Waipe Canvas aparece com prioridade HIGH e vários ❌.',
+        causa: 'O fluxo envia 1 e-mail por conta em aberto e usa continueOnError: true (não trava o fluxo, mas registra ❌ no card). Contas @gmail.com gratuitas sofrem bloqueio rápido por cota diária/anti-spam. Também pode ocorrer se o campo "to" estiver fixo em modo teste ou se faltar e-mail no cadastro.',
+        steps: [
+          'Abra o card de resumo no Waipe Canvas e leia o motivo exato da falha nos itens com ❌ (eles ficam ordenados no topo).',
+          'Verifique no nó gmail_send_1 se o campo "to" ainda está fixo em teste (lucassantos.londrisoft@gmail.com) ou dinâmico ({{ $json.email }}).',
+          'Se for erro de cota/limite do Google, oriente a migração da conta gratuita (@gmail.com) para Google Workspace (pago) ou provedor próprio/SMTP dedicado (Amazon SES, SendGrid, Brevo).'
+        ],
+        log: 'code_resumo_1: "Contas: X | retornos do Gmail: Y" | No card: "❌ Cliente | ... | Falha: ..." (prioridade: high).',
+        reply: 'Olá! Verificamos o card de resumo de cobrança e identificamos que parte dos envios falhou por limitação da conta de e-mail gratuita (@gmail.com) ou endereço inválido no cadastro.\n\nComo o fluxo de cobrança envia um e-mail por conta em aberto, recomendamos fortemente migrar para uma conta paga do Google Workspace ou um provedor SMTP dedicado (como Amazon SES, SendGrid ou Brevo) para evitar bloqueios de envio.'
+      },
+      {
+        id: 'CASO 10',
+        flow: 'Ambos os Fluxos',
+        stage: 'Waipe Canvas',
+        severity: 'Crítico',
+        sevClass: 'critico',
+        node: 'Criar card do resumo / Criar card de compra (waipe_canvas_1)',
+        title: 'E-mail enviado, mas erro ao criar card no board (ou lista cortada)',
+        sintoma: 'O e-mail foi disparado, mas o nó do Waipe Canvas falhou — ou o cliente reclama que a lista veio cortada.',
+        causa: 'boardId inválido/excluído ou falta de permissão no Canvas (continueOnError: false). Se for apenas lista cortada, trata-se de limite intencional de segurança: 100 produtos na tabela do e-mail de Estoque (corte de ~100 KB do Gmail) e 300 clientes no card de Cobrança.',
+        steps: [
+          'Se houve erro no nó, valide se o boardId (462e29b0-e2d5-4236-a6b2-c0f5c791d73f) ainda existe e se a credencial do Waipe Canvas tem permissão.',
+          'Se o card foi criado mas a lista parece truncada, confirme se ultrapassou 100 itens (tabela do e-mail de Estoque) ou 300 linhas (card de Cobrança).',
+          'Explique ao cliente que os totais gerais estão completos e que o corte evita travamentos no Gmail/Canvas.'
+        ],
+        log: 'code_html_1: LIMITE_TABELA = 100 ("E mais X produto(s)...") | code_resumo_1: LIMITE_LINHAS = 300 ("E mais X cliente(s) não listados.").',
+        reply: 'Olá! Verificamos a criação do card no Waipe Canvas. Caso a dúvida seja sobre a quantidade de itens exibidos na tabela, existe um limite intencional de segurança (100 produtos no e-mail de estoque para evitar corte pelo Gmail, e 300 linhas no card de cobrança), mas todos os totais consolidados permanecem 100% completos.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. BASE DO DECODIFICADOR DE LOGS
+    // =========================================================================
+    const LOGS_DB = [
+      {
+        msg: 'Contas recebidas: N (Data Lab informou M)',
+        flow: 'Análise de Cobrança (code_separar_1)',
+        meaning: 'Informa quantos registros de contas em aberto foram desempacotados com sucesso da resposta do Data Lab.',
+        action: 'Se N = M e > 0, leitura OK. Se N = 0, conferir o relatório e filtros no Data Lab.'
+      },
+      {
+        msg: 'Linhas de produto recebidas: N (Data Lab informou M)',
+        flow: 'Estoque e Compras (code_analise_1)',
+        meaning: 'Mostra quantos SKUs foram extraídos do relatório de estoque do Data Lab.',
+        action: 'Validar se o volume bate com o catálogo ativo da empresa.'
+      },
+      {
+        msg: 'Colunas recebidas do Data Lab: col1, col2, ...',
+        flow: 'Ambos os Fluxos (code_separar_1 / code_analise_1)',
+        meaning: 'Lista os nomes exatos das colunas entregues pelo relatório do Data Lab naquela execução.',
+        action: 'Usar para diagnosticar valores zerados ou datas vazias comparando com o objeto COLUNAS do código.'
+      },
+      {
+        msg: 'ATENÇÃO: a quantidade recebida é diferente do total informado pelo Data Lab.',
+        flow: 'Ambos os Fluxos (code_separar_1 / code_analise_1)',
+        meaning: 'O Data Lab informou um totalRegistros diferente da quantidade de itens efetivamente desempacotados.',
+        action: 'Verificar o log "Avisos do Data Lab" logo abaixo e checar paginação ou erro em alguma filial.'
+      },
+      {
+        msg: 'X produto(s) sem estoque mínimo no relatório: para eles só estoque zerado vira CRITICO.',
+        flow: 'Estoque e Compras (code_analise_1)',
+        meaning: 'Existem SKUs sem o campo estoqueMinimo preenchido no ERP.',
+        action: 'Orientar o cliente a preencher o Estoque Mínimo no ERP para ativar alertas antes de zerar.'
+      },
+      {
+        msg: 'Sem retorno do envio',
+        flow: 'Análise de Cobrança (code_resumo_1)',
+        meaning: 'Uma conta foi processada, mas não houve item de retorno correspondente vindo do nó gmail_send_1.',
+        action: 'Checar se o nó do Gmail está habilitado e se houve timeout ou falha de conexão durante o lote.'
+      },
+      {
+        msg: 'Falha: ...',
+        flow: 'Análise de Cobrança (code_resumo_1 / Card Canvas)',
+        meaning: 'O nó gmail_send_1 retornou erro (capturado via continueOnError: true) e o motivo truncado em 150 caracteres foi gravado no card.',
+        action: 'Ler o erro exato: se for OAuth/token, reconectar credencial; se for cota, orientar Google Workspace/SMTP; se for destinatário, corrigir e-mail no ERP.'
+      },
+      {
+        msg: 'Nenhuma conta em aberto retornada pelo Data Lab.',
+        flow: 'Análise de Cobrança (code_resumo_1)',
+        meaning: 'A lista final de contas chegou vazia ao montador de resumo.',
+        action: 'Confirmar se realmente não há contas em aberto ou se o conector/relatório do Data Lab precisa de ajuste.'
+      }
+    ];
+
+    // =========================================================================
+    // 3. UTILITÁRIOS (CÓPIA COMPATÍVEL COM IFRAME)
+    // =========================================================================
+    function copyToClipboard(text, btn) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        const original = btn.textContent;
+        btn.textContent = '✓ Copiado!';
+        btn.classList.add('btn-copied');
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.classList.remove('btn-copied');
+        }, 2000);
+      } catch (err) {
+        console.error('Erro ao copiar:', err);
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 4. ABA 1: RENDERIZAÇÃO E FILTROS DOS 10 CASOS
+    // =========================================================================
+    let selectedFlow = 'Todos';
+    let selectedStage = 'Todas';
+
+    function renderCases() {
+      const q = document.getElementById('case-search').value.trim().toLowerCase();
+      const filtered = CASES.filter((c) => {
+        const matchFlow = selectedFlow === 'Todos' || c.flow === selectedFlow || c.flow === 'Ambos os Fluxos';
+        const matchStage = selectedStage === 'Todas' || c.stage === selectedStage;
+        const matchQuery = !q ||
+          c.title.toLowerCase().includes(q) ||
+          c.sintoma.toLowerCase().includes(q) ||
+          c.causa.toLowerCase().includes(q) ||
+          c.node.toLowerCase().includes(q) ||
+          c.log.toLowerCase().includes(q) ||
+          c.stage.toLowerCase().includes(q) ||
+          c.steps.some((s) => s.toLowerCase().includes(q));
+        return matchFlow && matchStage && matchQuery;
+      });
+
+      document.getElementById('cases-counter').textContent = `${filtered.length} de ${CASES.length} casos exibidos`;
+
+      const container = document.getElementById('cases-list');
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:32px; color:var(--text-muted); border:1px dashed var(--border-strong); border-radius:var(--radius-md);">
+            Nenhum cenário encontrado para os filtros aplicados. Tente limpar a busca ou selecionar "Todos".
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((c, idx) => `
+        <details class="case-card sev-${c.sevClass}" ${idx < 2 ? 'open' : ''}>
+          <summary class="case-summary">
+            <div class="case-head-left">
+              <div class="case-badges">
+                <span class="case-id">${c.id}</span>
+                <span class="badge badge-flow">${c.flow}</span>
+                <span class="badge badge-stage">${c.stage}</span>
+                <span class="badge badge-${c.sevClass}">${c.severity}</span>
+              </div>
+              <div class="case-title">${c.title}</div>
+            </div>
+            <span class="case-chevron">▼</span>
+          </summary>
+
+          <div class="case-body">
+            <div class="case-col">
+              <div class="case-block">
+                <h4>Sintoma Relatado pelo Cliente</h4>
+                <p>${c.sintoma}</p>
+              </div>
+              <div class="case-block">
+                <h4>Causa Provável</h4>
+                <p>${c.causa}</p>
+              </div>
+              <div class="case-block">
+                <h4>Log / Evidência para Conferir</h4>
+                <div class="log-box">${c.log}</div>
+              </div>
+            </div>
+
+            <div class="case-col">
+              <div class="case-block">
+                <h4>Nó Responsável</h4>
+                <p><span class="mono">${c.node}</span></p>
+              </div>
+              <div class="case-block">
+                <h4>Passo a Passo de Resolução</h4>
+                <ol class="case-steps">
+                  ${c.steps.map((s) => `<li>${s}</li>`).join('')}
+                </ol>
+              </div>
+            </div>
+
+            <div class="case-footer">
+              <div class="reply-preview">
+                <strong>Resposta sugerida:</strong> ${c.reply.replace(/\n+/g, ' ').slice(0, 125)}...
+              </div>
+              <button type="button" class="btn btn-primary copy-case-btn" data-case-id="${c.id}">
+                Copiar resposta para o cliente
+              </button>
+            </div>
+          </div>
+        </details>
+      `).join('');
+
+      container.querySelectorAll('.copy-case-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = CASES.find((c) => c.id === btn.dataset.caseId);
+          if (item) copyToClipboard(item.reply, btn);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 5. ABA 2: TRIAGEM INTERATIVA (WIZARD 2 PASSOS)
+    // =========================================================================
+    function populateWizardCases() {
+      const flow = document.getElementById('wiz-flow').value;
+      const select = document.getElementById('wiz-case');
+      const available = CASES.filter((c) => c.flow === flow || c.flow === 'Ambos os Fluxos');
+
+      select.innerHTML = available.map((c) =>
+        `<option value="${c.id}">[${c.stage}] ${c.title}</option>`
+      ).join('');
+
+      renderWizardDiagnosis();
+    }
+
+    function renderWizardDiagnosis() {
+      const caseId = document.getElementById('wiz-case').value;
+      const c = CASES.find((item) => item.id === caseId);
+      if (!c) return;
+
+      document.getElementById('wiz-output').innerHTML = `
+        <div class="triage-diag">
+          <div class="case-badges">
+            <span class="badge badge-${c.sevClass}">${c.severity}</span>
+            <span class="badge badge-stage">${c.stage}</span>
+            <span class="mono">${c.node}</span>
+          </div>
+          <div class="case-block">
+            <h4>Causa Provável</h4>
+            <p>${c.causa}</p>
+          </div>
+          <div class="case-block">
+            <h4>Ação N1/N2 (Passo a Passo)</h4>
+            <ol class="case-steps">
+              ${c.steps.map((s) => `<li>${s}</li>`).join('')}
+            </ol>
+          </div>
+          <div class="case-block">
+            <h4>Log Esperado / Evidência</h4>
+            <div class="log-box">${c.log}</div>
+          </div>
+        </div>
+
+        <div class="triage-reply">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h4 style="font-size:12.5px; font-weight:800; text-transform:uppercase; color:var(--navy);">Mensagem Pronta para o Cliente</h4>
+            <button type="button" id="wiz-copy-btn" class="btn btn-primary">Copiar resposta</button>
+          </div>
+          <div class="reply-textarea-box">${c.reply}</div>
+        </div>
+      `;
+
+      document.getElementById('wiz-copy-btn').addEventListener('click', function () {
+        copyToClipboard(c.reply, this);
+      });
+    }
+
+    // =========================================================================
+    // 6. ABA 4: DECODIFICADOR DE LOGS
+    // =========================================================================
+    function renderLogs() {
+      const q = document.getElementById('log-search').value.trim().toLowerCase();
+      const filtered = LOGS_DB.filter((l) =>
+        !q ||
+        l.msg.toLowerCase().includes(q) ||
+        l.flow.toLowerCase().includes(q) ||
+        l.meaning.toLowerCase().includes(q) ||
+        l.action.toLowerCase().includes(q)
+      );
+
+      document.getElementById('logs-counter').textContent = `${filtered.length} de ${LOGS_DB.length} mensagens`;
+      document.getElementById('logs-tbody').innerHTML = filtered.map((l) => `
+        <tr>
+          <td><span class="log-code">${l.msg}</span></td>
+          <td><strong>${l.flow}</strong></td>
+          <td>${l.meaning}</td>
+          <td>${l.action}</td>
+        </tr>
+      `).join('') || `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Nenhuma mensagem de log encontrada para "${q}".</td></tr>`;
+    }
+
+    // =========================================================================
+    // 7. INICIALIZAÇÃO E EVENTOS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCases();
+      populateWizardCases();
+      renderLogs();
+
+      // Navegação entre as 4 abas principais
+      document.querySelectorAll('.nav-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.nav-tab').forEach((t) => {
+            t.classList.remove('active');
+            t.setAttribute('aria-selected', 'false');
+          });
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+          tab.classList.add('active');
+          tab.setAttribute('aria-selected', 'true');
+          document.getElementById(tab.dataset.tab).classList.add('active');
+        });
+      });
+
+      // Filtros da Aba 1
+      document.getElementById('case-search').addEventListener('input', renderCases);
+
+      document.querySelectorAll('#flow-filter-group .filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#flow-filter-group .filter-pill').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedFlow = btn.dataset.flow;
+          renderCases();
+        });
+      });
+
+      document.querySelectorAll('#stage-filter-group .filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#stage-filter-group .filter-pill').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedStage = btn.dataset.stage;
+          renderCases();
+        });
+      });
+
+      // Eventos da Aba 2 (Wizard)
+      document.getElementById('wiz-flow').addEventListener('change', populateWizardCases);
+      document.getElementById('wiz-case').addEventListener('change', renderWizardDiagnosis);
+
+      // Busca da Aba 4 (Logs)
+      document.getElementById('log-search').addEventListener('input', renderLogs);
+    });
+  </script>
+</body>
+</html>

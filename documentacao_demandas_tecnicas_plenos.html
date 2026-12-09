@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapeamento e Distribuição de Demandas Técnicas para os Plenos</title>
+  <style>
+    :root {
+      --ink: #243247;
+      --muted: #617086;
+      --line: #dce4ee;
+      --soft: #f4f7fb;
+      --accent: #245b9e;
+      --accent-soft: #eaf1fa;
+      --white: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #eef2f7;
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.65;
+    }
+    .page {
+      max-width: 980px;
+      margin: 36px auto;
+      padding: 54px 64px;
+      background: var(--white);
+      box-shadow: 0 8px 30px rgba(28, 46, 74, .09);
+      border-radius: 12px;
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 14px;
+      max-width: 760px;
+      font-size: 30px;
+      line-height: 1.2;
+      letter-spacing: -.5px;
+    }
+    .intro {
+      color: var(--muted);
+      font-size: 15px;
+      margin: 0 0 34px;
+      max-width: 780px;
+    }
+    h2 {
+      margin: 38px 0 14px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--line);
+      color: #1f3f67;
+      font-size: 21px;
+    }
+    h3 {
+      margin: 25px 0 8px;
+      font-size: 17px;
+      color: #2a405b;
+    }
+    p { margin: 8px 0 12px; }
+    ul, ol { padding-left: 23px; margin: 8px 0 16px; }
+    li { margin: 5px 0; }
+    .direction {
+      display: inline-block;
+      margin: 2px 0 10px;
+      padding: 5px 10px;
+      color: #204f86;
+      background: var(--accent-soft);
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .note {
+      margin: 14px 0;
+      padding: 13px 16px;
+      border-left: 3px solid var(--accent);
+      background: var(--soft);
+      border-radius: 0 6px 6px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0 24px;
+      font-size: 14px;
+    }
+    th {
+      background: #edf3fa;
+      color: #25476e;
+      text-align: left;
+      font-weight: 700;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 12px 13px;
+      vertical-align: top;
+    }
+    tbody tr:nth-child(even) { background: #fafbfd; }
+    .steps {
+      counter-reset: step;
+      list-style: none;
+      padding: 0;
+    }
+    .steps li {
+      counter-increment: step;
+      position: relative;
+      padding: 0 0 14px 42px;
+      margin: 0 0 10px;
+    }
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .closing {
+      margin-top: 18px;
+      padding: 18px 20px;
+      background: var(--soft);
+      border-radius: 8px;
+    }
+    footer {
+      margin-top: 42px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: #7a8798;
+      font-size: 12px;
+    }
+    @media (max-width: 700px) {
+      .page { margin: 0; padding: 30px 22px; border-radius: 0; }
+      h1 { font-size: 25px; }
+      h2 { font-size: 19px; }
+      table { display: block; overflow-x: auto; white-space: normal; }
+    }
+    @media print {
+      body { background: #fff; }
+      .page { max-width: none; margin: 0; padding: 18mm; box-shadow: none; border-radius: 0; }
+      h2, h3 { break-after: avoid; }
+      table, .note, .closing { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="eyebrow">Orientação interna • Suporte</div>
+    <h1>Mapeamento e Distribuição de Demandas Técnicas para os Plenos</h1>
+    <p class="intro">
+      Documento de referência para identificar atividades que podem ser assumidas pelos colaboradores Plenos,
+      com definição de responsabilidades, capacitação e acompanhamento das primeiras execuções.
+    </p>
+
+    <h2>1. Objetivo</h2>
+    <p>
+      Mapear as demandas técnicas e operacionais que podem ser direcionadas aos colaboradores Plenos,
+      ampliando sua autonomia na execução de atividades do suporte.
+    </p>
+    <p>
+      A proposta é distribuir atividades que não exigem necessariamente a atuação de um colaborador mais
+      experiente, permitindo que os Plenos assumam responsabilidades em processos de reinstalação,
+      configurações, pré-análises, homologações e outras tarefas operacionais.
+    </p>
+    <p>
+      A implantação dessa distribuição deverá ocorrer de forma gradual, com treinamentos, orientações,
+      acompanhamento das primeiras execuções e conferência dos resultados.
+    </p>
+
+    <h2>2. Demandas que podem ser direcionadas aos Plenos</h2>
+
+    <h3>2.1. Reinstalação de sistemas</h3>
+    <span class="direction">Direcionamento: pode ser assumido pelos Plenos</span>
+    <p>Já possuímos artigos disponíveis no ClickUp com orientações sobre os procedimentos de reinstalação dos sistemas.</p>
+    <p><strong>Procedimento:</strong></p>
+    <ul>
+      <li>Consultar os artigos e procedimentos disponíveis no ClickUp.</li>
+      <li>Seguir as orientações documentadas para cada processo.</li>
+      <li>Realizar a reinstalação conforme a necessidade do cliente.</li>
+      <li>Validar o funcionamento do sistema após a conclusão.</li>
+      <li>Registrar o procedimento realizado.</li>
+    </ul>
+    <div class="note"><strong>Observação:</strong> Como já existe material de apoio, essa demanda pode ser direcionada aos Plenos com maior facilidade.</div>
+
+    <h3>2.2. Homologação de boletos</h3>
+    <span class="direction">Direcionamento: Plenos, com acompanhamento inicial</span>
+    <p>
+      Já existem artigos que podem servir como base para orientar o processo. Entretanto, cada instituição
+      bancária possui particularidades e procedimentos próprios para homologação.
+    </p>
+    <p>
+      Por esse motivo, será necessário acompanhar as primeiras homologações realizadas pelos Plenos,
+      garantindo que compreendam as etapas e saibam identificar possíveis dificuldades.
+    </p>
+    <p><strong>Pontos importantes:</strong></p>
+    <ul>
+      <li>A homologação ocorre somente para clientes ativos na base.</li>
+      <li>Atualmente, as homologações dos novos clientes já são realizadas pelo setor de Implantação.</li>
+      <li>As demandas direcionadas ao suporte devem seguir esse critério.</li>
+      <li>Cada banco deverá ser tratado conforme seu próprio processo de homologação.</li>
+    </ul>
+    <div class="note"><strong>Ação necessária:</strong> Acompanhar as primeiras execuções e validar os resultados antes de deixar o processo totalmente sob responsabilidade dos Plenos.</div>
+
+    <h3>2.3. Configuração de relatórios — Nuvem e Local</h3>
+    <span class="direction">Direcionamento: pode ser assumido pelos Plenos</span>
+    <p>
+      Essa atividade envolve configurações e ajustes relacionados aos relatórios, considerando as
+      particularidades dos ambientes em nuvem e local.
+    </p>
+    <p>
+      Será necessário realizar um treinamento geral para apresentar os procedimentos, explicar as diferenças
+      entre os ambientes e orientar sobre os principais pontos de configuração.
+    </p>
+    <p>
+      A Aline já possui algum conhecimento sobre esse processo, porém os colaboradores mais novos ainda
+      precisam receber orientação.
+    </p>
+    <p><strong>Ação necessária:</strong></p>
+    <ul>
+      <li>Reservar um dia para treinamento geral.</li>
+      <li>Apresentar os procedimentos de configuração.</li>
+      <li>Explicar as diferenças entre ambiente em nuvem e local.</li>
+      <li>Demonstrar os principais cenários.</li>
+      <li>Acompanhar as primeiras demandas executadas.</li>
+    </ul>
+
+    <h3>2.4. Pré-análises e filtragem de análises</h3>
+    <span class="direction">Direcionamento: recomenda-se que os Plenos assumam essa responsabilidade</span>
+    <p>
+      Uma das atividades que pode ser transferida aos Plenos é a realização das pré-análises, além da
+      filtragem das solicitações recebidas para análise técnica.
+    </p>
+    <p>
+      O objetivo é garantir que as demandas sejam avaliadas previamente, identificando se possuem informações
+      suficientes, se realmente necessitam de uma análise técnica ou se podem ser resolvidas por meio de uma
+      orientação operacional.
+    </p>
+    <p>
+      A Aline já possui experiência nesse processo, mas é importante realizar um treinamento para nivelar
+      o conhecimento de toda a equipe.
+    </p>
+    <p><strong>Responsabilidades:</strong></p>
+    <ul>
+      <li>Realizar a primeira avaliação das solicitações.</li>
+      <li>Conferir se as informações e evidências estão completas.</li>
+      <li>Identificar se a demanda é operacional ou exige análise técnica.</li>
+      <li>Filtrar as solicitações antes do encaminhamento.</li>
+      <li>Direcionar corretamente cada demanda.</li>
+      <li>Identificar solicitações que precisam de complementação de informações.</li>
+    </ul>
+    <p>
+      Além das pré-análises, outras atividades classificadas como tarefas operacionais poderão ser
+      direcionadas aos Plenos, reduzindo o volume de demandas concentradas nos colaboradores mais experientes.
+    </p>
+
+    <h3>2.5. Migração para o BIME</h3>
+    <span class="direction">Direcionamento: pode ser assumido pelos Plenos, após treinamento</span>
+    <p>
+      O processo de migração e orientação dos clientes para o BIME também pode ser incorporado às atividades
+      dos Plenos.
+    </p>
+    <p>
+      Entretanto, será necessário realizar um treinamento específico, considerando que a atividade exige
+      conhecimento sobre o funcionamento do sistema, processo de migração, acesso e orientação ao cliente.
+    </p>
+    <p><strong>Ação necessária:</strong></p>
+    <ul>
+      <li>Realizar treinamento sobre o BIME.</li>
+      <li>Apresentar o processo de migração.</li>
+      <li>Orientar sobre acesso e utilização do sistema.</li>
+      <li>Demonstrar os principais recursos e funcionalidades.</li>
+      <li>Acompanhar as primeiras migrações realizadas.</li>
+      <li>Conferir se o cliente conseguiu acessar e utilizar corretamente o sistema.</li>
+    </ul>
+
+    <h2>3. Plano de treinamento e acompanhamento</h2>
+    <p>
+      Para que a distribuição das demandas aconteça de forma organizada, será necessário estabelecer
+      um período inicial de capacitação.
+    </p>
+    <table>
+      <thead>
+        <tr><th>Demanda</th><th>Treinamento</th><th>Acompanhamento inicial</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Reinstalação</td><td>Consulta aos artigos do ClickUp</td><td>Conferência do resultado</td></tr>
+        <tr><td>Homologação de boletos</td><td>Orientação sobre processos bancários</td><td>Acompanhar as primeiras homologações</td></tr>
+        <tr><td>Configuração de relatórios</td><td>Treinamento geral</td><td>Conferência das primeiras configurações</td></tr>
+        <tr><td>Pré-análises</td><td>Treinamento e nivelamento</td><td>Validar os primeiros direcionamentos</td></tr>
+        <tr><td>Filtragem de análises</td><td>Orientação sobre critérios de classificação</td><td>Conferir a qualidade da filtragem</td></tr>
+        <tr><td>Migração BIME</td><td>Treinamento específico</td><td>Acompanhar as primeiras migrações</td></tr>
+      </tbody>
+    </table>
+
+    <h2>4. Estratégia de implantação</h2>
+    <p>A transferência das atividades deverá acontecer gradualmente:</p>
+    <ol class="steps">
+      <li><strong>Capacitação:</strong> Apresentar os processos e disponibilizar os materiais de apoio.</li>
+      <li><strong>Execução acompanhada:</strong> Direcionar as primeiras demandas aos Plenos, mantendo acompanhamento próximo.</li>
+      <li><strong>Conferência:</strong> Validar se os procedimentos foram executados corretamente e se os resultados estão de acordo com o esperado.</li>
+      <li><strong>Autonomia:</strong> Após a capacitação e validação dos resultados, permitir que os Plenos assumam as atividades de forma independente.</li>
+      <li><strong>Monitoramento:</strong> Acompanhar periodicamente a qualidade das entregas e identificar necessidades de novos treinamentos.</li>
+    </ol>
+
+    <h2>5. Resultado esperado</h2>
+    <ul>
+      <li>Aumentar a autonomia dos colaboradores Plenos.</li>
+      <li>Melhorar a distribuição das demandas técnicas e operacionais.</li>
+      <li>Reduzir a concentração de atividades nos colaboradores mais experientes.</li>
+      <li>Agilizar o atendimento e a resolução das solicitações.</li>
+      <li>Padronizar os procedimentos executados pela equipe.</li>
+      <li>Desenvolver o conhecimento técnico dos Plenos.</li>
+      <li>Permitir que os colaboradores mais experientes tenham maior disponibilidade para demandas complexas.</li>
+    </ul>
+
+    <h2>6. Considerações finais</h2>
+    <div class="closing">
+      <p>
+        A proposta não é simplesmente transferir atividades, mas desenvolver a equipe para que os Plenos
+        tenham condições de assumir novas responsabilidades com segurança e qualidade.
+      </p>
+      <p>
+        Para isso, será fundamental investir inicialmente em treinamento, documentação, acompanhamento e
+        conferência dos resultados.
+      </p>
+      <p>
+        Após essa etapa, as atividades poderão ser incorporadas à rotina dos Plenos, com responsabilidades
+        bem definidas e maior autonomia operacional.
+      </p>
+    </div>
+
+    <footer>Documento interno de apoio à organização e distribuição das atividades do suporte.</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Documentação de Treinamento — Unique e Gestor</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #1e293b;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f172a;
+      --unique: #2563eb;
+      --unique-soft: #eff6ff;
+      --unique-border: #bfdbfe;
+      --gestor: #059669;
+      --gestor-soft: #ecfdf5;
+      --gestor-border: #a7f3d0;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --transition: 0.2s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .doc-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #ffffff;
+      padding: 2.25rem 1.25rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .doc-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .doc-header h1 {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+
+    .doc-header p {
+      color: #cbd5e1;
+      font-size: 0.96rem;
+      max-width: 680px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background var(--transition), transform var(--transition);
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-light {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .btn-light:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 1.75rem;
+      padding: 1.75rem 1.25rem 3rem;
+      flex: 1;
+      align-items: start;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .search-wrap {
+      margin-bottom: 1rem;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      color: var(--text);
+      background: var(--surface-alt);
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .search-wrap input:focus {
+      outline: none;
+      border-color: var(--unique);
+      background: #ffffff;
+    }
+
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .toc-group {
+      margin-top: 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      padding: 0.25rem 0.5rem;
+    }
+
+    .toc-group:first-child {
+      margin-top: 0;
+    }
+
+    .toc-link {
+      display: block;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      border-left: 2px solid transparent;
+      transition: background var(--transition), color var(--transition), border-color var(--transition);
+    }
+
+    .toc-link:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .toc-link.unique:hover {
+      border-left-color: var(--unique);
+      color: var(--unique);
+    }
+
+    .toc-link.gestor:hover {
+      border-left-color: var(--gestor);
+      color: var(--gestor);
+    }
+
+    /* Main Content */
+    .doc-content {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      min-width: 0;
+    }
+
+    /* Metadata Table Card */
+    .meta-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .meta-table th,
+    .meta-table td {
+      padding: 0.85rem 1.15rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .meta-table tr:last-child th,
+    .meta-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .meta-table th {
+      width: 220px;
+      background: var(--surface-alt);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .meta-table td {
+      color: var(--text-muted);
+    }
+
+    /* System Block */
+    .system-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .system-block.hidden,
+    .module-section.hidden,
+    .doc-list li.hidden {
+      display: none;
+    }
+
+    .system-banner {
+      padding: 1.15rem 1.4rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .system-banner.unique {
+      background: var(--unique-soft);
+      border-left: 5px solid var(--unique);
+    }
+
+    .system-banner.gestor {
+      background: var(--gestor-soft);
+      border-left: 5px solid var(--gestor);
+    }
+
+    .system-banner h2 {
+      font-size: 1.3rem;
+      color: var(--primary);
+    }
+
+    .system-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: #ffffff;
+    }
+
+    .system-tag.unique {
+      color: var(--unique);
+      border: 1px solid var(--unique-border);
+    }
+
+    .system-tag.gestor {
+      color: var(--gestor);
+      border: 1px solid var(--gestor-border);
+    }
+
+    .system-body {
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.65rem;
+    }
+
+    .module-section {
+      scroll-margin-top: 1.5rem;
+      padding-bottom: 1.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .module-section:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .module-section h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.4rem;
+    }
+
+    .module-intro {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .doc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .doc-list li {
+      position: relative;
+      padding: 0.75rem 0.95rem 0.75rem 1.85rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .doc-list li::before {
+      content: "";
+      position: absolute;
+      left: 0.85rem;
+      top: 1.12rem;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--unique);
+    }
+
+    .system-block[data-system="gestor"] .doc-list li::before {
+      background: var(--gestor);
+    }
+
+    .doc-list strong {
+      color: var(--primary);
+    }
+
+    /* Empty State */
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 1.2rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 0.75rem 1.15rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .meta-table th {
+        width: 150px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .meta-table,
+      .meta-table tbody,
+      .meta-table tr,
+      .meta-table th,
+      .meta-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .meta-table th {
+        border-bottom: none;
+        padding-bottom: 0.25rem;
+      }
+
+      .meta-table td {
+        padding-top: 0.25rem;
+      }
+    }
+
+    /* Print */
+    @media print {
+      body {
+        background: #ffffff;
+      }
+
+      .doc-header {
+        background: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        padding: 1.25rem;
+      }
+
+      .header-actions,
+      .sidebar,
+      .toast {
+        display: none !important;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 1rem 0;
+      }
+
+      .meta-card,
+      .system-block {
+        box-shadow: none;
+      }
+
+      .module-section {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="doc-header">
+    <div class="container">
+      <div class="header-top">
+        <div>
+          <span class="doc-badge">Documentação Oficial • Onboarding</span>
+          <h1>Documentação de Treinamento — Nova Equipe de Atendimento</h1>
+          <p>Conteúdo técnico e operacional abordado na capacitação dos novos integrantes nos sistemas Unique e Gestor.</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-light" id="btnCopy">Copiar Texto</button>
+          <button type="button" class="btn btn-outline" id="btnPrint">Imprimir / PDF</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container layout">
+    <aside class="sidebar" aria-label="Navegação da documentação">
+      <div class="sidebar-title">Filtrar conteúdo</div>
+      <div class="search-wrap">
+        <input type="search" id="searchInput" placeholder="Buscar assunto..." aria-label="Buscar na documentação" />
+      </div>
+
+      <div class="sidebar-title">Sumário</div>
+      <nav>
+        <ul class="toc-list">
+          <li class="toc-group">1. Sistema Unique</li>
+          <li><a class="toc-link unique" href="#unique-folha">1.1 Módulo Folha de Pagamento</a></li>
+          <li><a class="toc-link unique" href="#unique-adm">1.2 Módulo Administrativo</a></li>
+          <li><a class="toc-link unique" href="#unique-protocolo">1.3 Módulo Protocolo</a></li>
+          <li><a class="toc-link unique" href="#unique-fiscal">1.4 Módulo Fiscal</a></li>
+
+          <li class="toc-group">2. Sistema Gestor</li>
+          <li><a class="toc-link gestor" href="#gestor-vendas">2.1 Vendas e Operações Comerciais</a></li>
+          <li><a class="toc-link gestor" href="#gestor-nfe">2.2 Faturamento e Notas Fiscais</a></li>
+          <li><a class="toc-link gestor" href="#gestor-fin">2.3 Módulo Financeiro</a></li>
+          <li><a class="toc-link gestor" href="#gestor-param">2.4 Parâmetros e Suporte</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="doc-content" id="docContent">
+      <!-- Metadados -->
+      <section class="meta-card" aria-label="Informações gerais do treinamento">
+        <table class="meta-table">
+          <tbody>
+            <tr>
+              <th>Objetivo</th>
+              <td>Capacitação operacional e técnica nos sistemas <strong>Unique</strong> e <strong>Gestor</strong></td>
+            </tr>
+            <tr>
+              <th>Público-alvo</th>
+              <td>Novos integrantes da equipe de atendimento / suporte</td>
+            </tr>
+            <tr>
+              <th>Sistemas abordados</th>
+              <td>Sistema Unique (Contábil, Folha e Fiscal) e Sistema Gestor (Comercial e Financeiro)</td>
+            </tr>
+            <tr>
+              <th>Escopo</th>
+              <td>Rotinas principais, parametrizações, conferências, obrigações acessórias e dúvidas recorrentes</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 1. Sistema Unique -->
+      <article class="system-block" data-system="unique">
+        <div class="system-banner unique">
+          <h2>1. Sistema Unique</h2>
+          <span class="system-tag unique">Contábil, Folha e Fiscal</span>
+        </div>
+
+        <div class="system-body">
+          <section class="module-section" id="unique-folha">
+            <h3>1.1 Módulo Folha de Pagamento</h3>
+            <p class="module-intro">Capacitação voltada ao entendimento completo do ciclo mensal da folha, parametrizações obrigatórias e transmissão de eventos ao eSocial.</p>
+            <ul class="doc-list">
+              <li><strong>Cálculos principais e conferência:</strong> Execução e validação de cálculos de folha mensal, desligamentos (rescisões), férias e 13º salário, com foco em como o sistema apura cada verba e como conferir os resultados.</li>
+              <li><strong>Fórmulas e adicionais:</strong> Estrutura e funcionamento das fórmulas utilizadas no cálculo de horas extras, DSR (Descanso Semanal Remunerado), anuênio, biênio, triênio e demais adicionais salariais.</li>
+              <li><strong>Encargos e tributos:</strong> Funcionamento das tabelas progressivas e apuração das faixas de INSS e IRRF.</li>
+              <li><strong>Afastamentos:</strong> Regras de lançamento e reflexos nos cálculos para afastamentos por licença-maternidade, acidente de trabalho e doença.</li>
+              <li><strong>Eventos do eSocial e prazos:</strong> Funcionamento dos eventos de folha de pagamento no eSocial e regras de envio conforme o regime da empresa (incluindo folhas pagas no 5º dia útil), destacando a diferença entre eventos de <strong>remuneração</strong> e eventos de <strong>pagamento</strong>.</li>
+              <li><strong>Parametrização de empresas e rubricas:</strong> Configuração inicial de empresas, conceitos de <strong>lotação tributária</strong> e <strong>estabelecimentos</strong>, e aplicação correta dos códigos de incidência do eSocial nas rubricas.</li>
+              <li><strong>Admissões, pró-labore e saúde ocupacional:</strong> Envio de admissões de colaboradores, cadastro e envio de pró-labore, além do lançamento e transmissão de exames admissional e toxicológico.</li>
+              <li><strong>Relatórios de conferência:</strong> Emissão e análise de relatórios do sistema para conferência final da folha de pagamento.</li>
+            </ul>
+          </section>
+
+          <section class="module-section" id="unique-adm">
+            <h3>1.2 Módulo Administrativo</h3>
+            <ul class="doc-list">
+              <li><strong>Finalidade:</strong> Apresentação do módulo utilizado para controle interno do escritório de contabilidade, abrangendo o registro de <strong>honorários contábeis</strong> e o lançamento de <strong>despesas administrativas</strong>.</li>
+            </ul>
+          </section>
+
+          <section class="module-section" id="unique-protocolo">
+            <h3>1.3 Módulo Protocolo</h3>
+            <ul class="doc-list">
+              <li><strong>Finalidade:</strong> Orientação sobre o registro, controle e rastreamento de <strong>documentos contábeis</strong> recebidos ou entregues aos clientes.</li>
+            </ul>
+          </section>
+
+          <section class="module-section" id="unique-fiscal">
+            <h3>1.4 Módulo Fiscal</h3>
+            <p class="module-intro">Capacitação voltada à importação de documentos, apuração tributária e geração de obrigações acessórias.</p>
+            <ul class="doc-list">
+              <li><strong>Importação e escrituração:</strong> Importação de notas fiscais e escrituração de impostos — <strong>ICMS, PIS/COFINS, CSLL e IRPJ</strong> — contemplando empresas enquadradas no <strong>Lucro Presumido</strong> e no <strong>Lucro Real</strong>.</li>
+              <li><strong>Conferência e parametrização:</strong> Conferência de códigos <strong>CFOP</strong> e parametrização correta de tributos por operação.</li>
+              <li><strong>Relatórios e SPED:</strong> Extração de relatórios fiscais para conferência, geração dos arquivos <strong>SPED</strong> e procedimentos para identificar e corrigir possíveis falhas ou inconsistências antes da entrega.</li>
+            </ul>
+          </section>
+        </div>
+      </article>
+
+      <!-- 2. Sistema Gestor -->
+      <article class="system-block" data-system="gestor">
+        <div class="system-banner gestor">
+          <h2>2. Sistema Gestor</h2>
+          <span class="system-tag gestor">Comercial, Faturamento e Financeiro</span>
+        </div>
+
+        <div class="system-body">
+          <section class="module-section" id="gestor-vendas">
+            <h3>2.1 Vendas e Operações Comerciais</h3>
+            <ul class="doc-list">
+              <li><strong>Fluxo comercial completo:</strong> Elaboração de <strong>orçamento</strong> (proposta comercial), geração de <strong>pré-venda</strong> e conversão/finalização em <strong>venda</strong>.</li>
+              <li><strong>Operação de consignado:</strong> Conceito de venda consignada, registro de saída em consignado, processo de devolução de produtos consignados e conversão dos itens efetivamente vendidos em venda.</li>
+              <li><strong>Devolução de venda:</strong> Procedimento operacional para registrar devoluções de vendas realizadas.</li>
+            </ul>
+          </section>
+
+          <section class="module-section" id="gestor-nfe">
+            <h3>2.2 Faturamento e Notas Fiscais</h3>
+            <ul class="doc-list">
+              <li><strong>Emissão de documentos fiscais:</strong> Geração de nota fiscal por meio do fluxo padrão de <strong>faturamento</strong> e emissão manual pela rotina de <strong>Outras Notas</strong>.</li>
+            </ul>
+          </section>
+
+          <section class="module-section" id="gestor-fin">
+            <h3>2.3 Módulo Financeiro</h3>
+            <ul class="doc-list">
+              <li><strong>Gestão de títulos e conciliação:</strong> Lançamento e controle de <strong>contas a receber</strong> e <strong>contas a pagar</strong>, procedimento de <strong>quitação (baixa)</strong> com vínculo bancário e realização da <strong>conciliação bancária</strong>.</li>
+            </ul>
+          </section>
+
+          <section class="module-section" id="gestor-param">
+            <h3>2.4 Parâmetros e Dúvidas Recorrentes de Suporte</h3>
+            <ul class="doc-list">
+              <li><strong>Alinhamento de suporte:</strong> Revisão dos principais parâmetros de configuração do Sistema Gestor que frequentemente geram chamados ou dúvidas operacionais no atendimento ao cliente.</li>
+            </ul>
+          </section>
+        </div>
+      </article>
+
+      <div class="empty-state" id="emptyState">
+        <strong>Nenhum conteúdo encontrado</strong>
+        <p>Tente pesquisar por outro termo ou limpe o campo de busca.</p>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    Documentação de Treinamento • Sistemas Unique e Gestor
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const searchInput = document.getElementById("searchInput");
+    const emptyState = document.getElementById("emptyState");
+    const toast = document.getElementById("toast");
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    searchInput.addEventListener("input", () => {
+      const term = searchInput.value.trim().toLowerCase();
+      let totalVisible = 0;
+
+      document.querySelectorAll(".system-block").forEach((block) => {
+        let blockVisible = 0;
+
+        block.querySelectorAll(".module-section").forEach((section) => {
+          const headingText = (section.querySelector("h3")?.textContent || "").toLowerCase();
+          const introText = (section.querySelector(".module-intro")?.textContent || "").toLowerCase();
+          let sectionVisible = 0;
+
+          section.querySelectorAll(".doc-list li").forEach((item) => {
+            const text = `${headingText} ${introText} ${item.textContent}`.toLowerCase();
+            const match = !term || text.includes(term);
+            item.classList.toggle("hidden", !match);
+            if (match) {
+              sectionVisible++;
+              blockVisible++;
+              totalVisible++;
+            }
+          });
+
+          section.classList.toggle("hidden", sectionVisible === 0);
+        });
+
+        block.classList.toggle("hidden", blockVisible === 0);
+      });
+
+      emptyState.classList.toggle("visible", totalVisible === 0);
+    });
+
+    document.getElementById("btnPrint").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("btnCopy").addEventListener("click", async () => {
+      const lines = ["DOCUMENTAÇÃO DE TREINAMENTO — NOVA EQUIPE DE ATENDIMENTO", ""];
+      document.querySelectorAll(".system-block").forEach((block) => {
+        lines.push(block.querySelector("h2").textContent.toUpperCase());
+        block.querySelectorAll(".module-section").forEach((sec) => {
+          lines.push("\n" + sec.querySelector("h3").textContent);
+          sec.querySelectorAll(".doc-list li").forEach((li) => {
+            lines.push("- " + li.textContent.trim());
+          });
+        });
+        lines.push("");
+      });
+
+      const text = lines.join("\n").trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Documentação copiada para a área de transferência!");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Documentação copiada para a área de transferência!");
+      }
+    });
+  </script>
+</body>
+</html>
